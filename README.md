@@ -20,16 +20,16 @@ https://raw.githubusercontent.com/YuhangNie/Shadowrocket-Rules/main/Shadowrocket
 
 | 策略组 | 类型 | 说明 |
 |--------|------|------|
-| 🚀 节点选择 | 手动选择 | 主策略，可选地区分组或直连 |
-| ⚡ 自动选择 | 自动测速 | 常用兜底组，1800 秒测速一次，减少耗电 |
-| 🇭🇰 香港节点 | 自动测速 | 按节点名关键词匹配香港节点 |
-| 🇹🇼 台湾节点 | 自动测速 | 按节点名关键词匹配台湾节点 |
-| 🇯🇵 日本节点 | 自动测速 | 按节点名关键词匹配日本节点 |
-| 🇺🇸 美国节点 | 自动测速 | 按节点名关键词匹配美国节点 |
-| 🌐 其他节点 | 自动测速 | 匹配不属于以上地区的节点 |
+| 🚀 节点选择 | 手动选择 | Home 页主策略，可选手动全节点组、地区组或直连 |
+| 🖐 手动选择 | 手动选择 | 展示全部节点，适合你在 Home 页直接手动切换 |
+| 🇭🇰 香港节点 | 自动测速 | 按节点名关键词匹配香港节点，每 1 小时自动更新一次延迟 |
+| 🇹🇼 台湾节点 | 自动测速 | 按节点名关键词匹配台湾节点，每 1 小时自动更新一次延迟 |
+| 🇯🇵 日本节点 | 自动测速 | 按节点名关键词匹配日本节点，每 1 小时自动更新一次延迟 |
+| 🇺🇸 美国节点 | 自动测速 | 按节点名关键词匹配美国节点，每 1 小时自动更新一次延迟 |
+| 🌐 其他节点 | 自动测速 | 匹配不属于以上地区的节点，每 1 小时自动更新一次延迟 |
 | 🤖 AI 服务 | 手动选择 | 默认美国节点，Gemini / ChatGPT / Claude 等优先走这里 |
 | 🔍 谷歌服务 | 手动选择 | 默认跟随节点选择，也可手动切到日本或美国节点 |
-| 🍏 苹果服务 | 手动选择 | 默认直连，尽量保证 App Store / iCloud / 系统服务稳定 |
+|  苹果服务 | 手动选择 | 默认直连，尽量保证 App Store / iCloud / 系统服务稳定 |
 | 🌍 海外网站 | 手动选择 | 通用海外站点分流 |
 | 🐟 漏网之鱼 | 手动选择 | 默认仍走代理，保证未命中的海外站点可访问 |
 
@@ -41,9 +41,9 @@ https://raw.githubusercontent.com/YuhangNie/Shadowrocket-Rules/main/Shadowrocket
 |--------|------|----------|
 | 1 | 🛑 广告拦截 | REJECT |
 | 2 | 🏠 私有网络 / 局域网 | DIRECT |
-| 3 | 🍏 苹果服务 | DIRECT |
+| 3 |  苹果服务 | DIRECT |
 | 4 | 🤖 AI 服务（ChatGPT、Claude、Gemini、Copilot 等） | 美国节点 |
-| 5 | 📹 油管视频 | 自动选择 |
+| 5 | 📹 油管视频 | 节点选择 |
 | 6 | 🔍 谷歌服务（Google 搜索、Play 服务等） | 节点选择 |
 | 7 | 📲 电报消息 | 节点选择 |
 | 8 | 🐱 代码托管（GitHub、GitLab、Atlassian） | 节点选择 |
@@ -74,16 +74,19 @@ https://raw.githubusercontent.com/YuhangNie/Shadowrocket-Rules/main/Shadowrocket
 - `X` 官方 App 信息流广告、`YouTube` 官方 App 视频贴片和部分信息流广告，通常不是独立广告域名，单靠规则集不够稳定。
 - 这类广告要进一步处理，往往要启用 `MITM` + `URL Rewrite` 或脚本。这样会更耗电，也更容易引入兼容性问题。
 - 仓库额外提供了可选模块 [modules/YouTubeAds.Optional.sgmodule](./modules/YouTubeAds.Optional.sgmodule)，适合只想增强 `YouTube` 去广告的人按需导入。
-- `X` 官方 App 广告目前不在主配置里做重型拦截。原因是它更依赖脚本改写，稳定性和省电性都不理想。
+- 仓库额外提供了可选模块 [modules/XAds.Optional.sgmodule](./modules/XAds.Optional.sgmodule)，会对 `X/Twitter` GraphQL 时间线响应做 JSON 裁剪，尽量去掉带 `promotedMetadata` 或 `promoted` 标记的条目。
+- `X` 模块比单纯拦域名更有效，但仍然不是绝对稳定。`X` 经常改接口结构，所以以后可能还要继续调。
 
 ## 注意事项
 
 - 地区分组通过节点名称关键词自动匹配，请确保你的节点名称包含地区标识（如 🇭🇰、HK、香港等）
+- `🚀 节点选择` 是 Home 页主入口，其中 `🖐 手动选择` 为全节点手动组，地区组会在各自范围内自动选延迟最低节点，并按 1 小时周期刷新测速结果
 - AI 服务默认走美国节点，谷歌服务默认跟随 `🚀 节点选择`，可在 App 内手动切换
 - `AI.list` 已移除苹果域名，避免 App Store、iCloud、系统服务误走 AI 节点
 - 如果你的运营商或机场对 IPv6 支持较差，可把 `ipv6 = true` 改回 `false`
 - 如需自定义 `google.cn` 跳转或 HTTPS 解密，再单独添加 Rewrite / MITM 即可
 - 如果你启用可选 `YouTube` 模块，需要在 Shadowrocket 中安装并信任 CA 证书，否则 MITM 规则不会完整生效
+- 如果你启用可选 `X` 模块，也需要在 Shadowrocket 中安装并信任 CA 证书；它主要针对 `X/Twitter` 时间线广告，不保证把所有推荐内容都移除
 
 ## License
 

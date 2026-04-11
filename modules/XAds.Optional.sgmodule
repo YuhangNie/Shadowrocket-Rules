@@ -1,0 +1,10 @@
+#!name=X Ads Optional
+#!desc=Optional X/Twitter ad blocking for timeline GraphQL responses. Requires HTTPS decryption and is intentionally not enabled by default in the main profile.
+#!author=YuhangNie
+#!homepage=https://github.com/YuhangNie/Shadowrocket-Rules
+
+[Script]
+X_Ads_Clean = type=http-response,pattern=^https?:\/\/((api)\.)?(x|twitter)\.com\/(i\/api\/)?graphql\/,requires-body=1,script-path=https://raw.githubusercontent.com/YuhangNie/Shadowrocket-Rules/main/modules/x-ads-clean.js
+
+[MITM]
+hostname = %APPEND% api.x.com,api.twitter.com,x.com,twitter.com
