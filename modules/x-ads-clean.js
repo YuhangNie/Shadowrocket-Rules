@@ -1,19 +1,43 @@
 function containsPromoted(node, depth) {
-  if (!node || depth > 8) return false;
+  if (!node || depth > 14) return false;
   if (Array.isArray(node)) {
     return node.some((item) => containsPromoted(item, depth + 1));
   }
   if (typeof node !== "object") return false;
 
-  if (Object.prototype.hasOwnProperty.call(node, "promotedMetadata")) return true;
+  const promotedKeys = [
+    "promoted",
+    "promotedContent",
+    "promotedContentType",
+    "promotedMetadata",
+    "promoted_metadata",
+    "promotedTrend",
+    "promotedTrendMetadata",
+    "promotedTweet",
+    "promotedTweetMetadata",
+    "sponsored",
+    "sponsoredContent",
+  ];
 
-  const stringKeys = ["entryId", "entryIdentifier", "displayType", "__typename"];
-  for (const key of stringKeys) {
-    if (typeof node[key] === "string" && /promoted/i.test(node[key])) return true;
+  for (const key of promotedKeys) {
+    if (Object.prototype.hasOwnProperty.call(node, key) && node[key] !== null && node[key] !== false) {
+      return true;
+    }
   }
 
-  if (typeof node.tweetDisplayType === "string" && /promoted/i.test(node.tweetDisplayType)) {
-    return true;
+  const stringKeys = [
+    "entryId",
+    "entryIdentifier",
+    "displayType",
+    "__typename",
+    "itemType",
+    "name",
+    "socialContext",
+    "tweetDisplayType",
+    "type",
+  ];
+  for (const key of stringKeys) {
+    if (typeof node[key] === "string" && /(promoted|sponsored|advertiser|adslot|ad_slot)/i.test(node[key])) return true;
   }
 
   for (const value of Object.values(node)) {
@@ -29,7 +53,7 @@ function prune(node, parentKey) {
   if (Array.isArray(node)) {
     return node
       .map((item) => {
-        if ((parentKey === "entries" || parentKey === "items" || parentKey === "moduleItems") && containsPromoted(item, 0)) {
+        if (["entries", "items", "moduleItems", "tweets", "timeline"].includes(parentKey) && containsPromoted(item, 0)) {
           return null;
         }
         return prune(item, parentKey);
@@ -41,7 +65,7 @@ function prune(node, parentKey) {
 
   const out = {};
   for (const [key, value] of Object.entries(node)) {
-    if ((key === "entry" || key === "item") && containsPromoted(value, 0)) {
+    if ((key === "entry" || key === "item" || key === "tweet") && containsPromoted(value, 0)) {
       continue;
     }
 
