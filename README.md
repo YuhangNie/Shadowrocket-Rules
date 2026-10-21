@@ -45,25 +45,28 @@ https://raw.githubusercontent.com/YuhangNie/Shadowrocket-Rules/main/Shadowrocket
 
 ## 分流规则
 
-规则从上到下匹配，命中后停止。少量本地网络和高频国内直连例外在广告规则之前；其余广告规则先于 Apple、AI、国内和海外分类。非 Google 的 AI 服务走 `🤖 AI 服务`；Gemini、AI Studio、NotebookLM 等 Google AI 域名归入本仓库的 `Google.list`，走 `🔍 谷歌服务`。
+规则从上到下匹配，命中后停止。本地与 LAN 规则、TCP 5223 的 APNs 规则和少量国内直连例外在广告规则之前；其余广告规则先于业务分类。非 Google AI 走 `🤖 AI 服务`；Gemini、AI Studio、NotebookLM 等 Google AI 域名走 `Google.list` 对应的 `🔍 谷歌服务`。
 
 | 优先级 | 服务 | 默认策略 |
 |--------|------|----------|
 | 1 | 🏠 本地域名 / 反向 DNS | DIRECT |
-| 2 | 🔒 高频国内直连例外 | DIRECT |
-| 3 | 🛑 广告拦截 | REJECT |
-| 4 | 🏠 局域网规则集 | DIRECT |
-| 5 |  Apple推送 | DIRECT |
-| 6 |  Apple服务 | DIRECT |
-| 7 | 🤖 AI 服务（ChatGPT、Claude、Copilot、Grok、OpenRouter、Perplexity 等） | 节点选择 |
-| 8 | 📹 油管视频 | 节点选择 |
-| 9 | 🔍 谷歌服务（Google 搜索、Play、Gemini、AI Studio、NotebookLM 等） | 节点选择 |
-| 10 | 📲 电报消息 | 节点选择 |
-| 11 | 🐱 代码托管（GitHub、GitLab、Atlassian） | 节点选择 |
-| 12 | Ⓜ️ 微软服务 | 节点选择 |
-| 13 | 🔒 国内服务 / GEOIP CN | DIRECT |
-| 14 | 🌍 海外网站 | 节点选择 |
-| 15 | 🐟 漏网之鱼（兜底） | 节点选择 |
+| 2 | 🏠 局域网规则集 | DIRECT |
+| 3 |  Apple推送（TCP 5223） | DIRECT |
+| 4 | 🔒 高频国内直连例外 | DIRECT |
+| 5 | 🛑 广告拦截 | REJECT |
+| 6 | 🔒 国内 IP / 微信资源例外 | DIRECT |
+| 7 |  Apple推送域名 | DIRECT |
+| 8 |  Apple服务 | DIRECT |
+| 9 | 🤖 AI 服务（ChatGPT、Claude、Copilot、Grok、OpenRouter、Perplexity 等） | 节点选择 |
+| 10 | 📹 油管视频 | 节点选择 |
+| 11 | 🔍 谷歌服务（Google 搜索、Play、Gemini、AI Studio、NotebookLM 等） | 节点选择 |
+| 12 | 📲 电报消息 | 节点选择 |
+| 13 | 🐱 代码托管（GitHub、GitLab、Atlassian） | 节点选择 |
+| 14 | Ⓜ️ 微软服务 | 节点选择 |
+| 15 | 🔒 国内服务 | DIRECT |
+| 16 | 🌍 海外网站 | 节点选择 |
+| 17 | GEOIP CN | DIRECT |
+| 18 | 🐟 漏网之鱼（兜底） | 节点选择 |
 
 ## 规则集来源
 
@@ -78,12 +81,13 @@ https://raw.githubusercontent.com/YuhangNie/Shadowrocket-Rules/main/Shadowrocket
 - DNS：保留 DNSPod + AliDNS 两个 DoH 上游，系统 DNS 回退；避免额外并发查询两个明文 DNS 地址
 - Domain Set：补齐 `AdvertisingLite`、Apple、China、Global 拆分出的完整域名集；使用 `China` 而不是体量更大的 `ChinaMax` 域名集，并保留 `GEOIP CN` 兜底
 - 国内服务例外：豆包、DeepSeek、`xet.tech`、腾讯 IM 和常用微信资源域名在广告规则之前显式直连，减少这些常见请求的匹配路径
+- `skip-proxy` 中的地址交由 TUN 接口处理，不等于强制直连；若已启用 TUN 模式，该列表可能被忽略，Apple 域名仍由规则组决定策略
 - DNS / 局域网兼容：反向 DNS、`.local`、mDNS 查询交给系统处理，并为微信相关域名返回真实 IP
 - DNS 劫持：拦截常见公共 DNS（包括 `8.8.8.8`、`1.1.1.1`、`223.5.5.5`、`119.29.29.29`），防止硬编码 DNS 绕过规则
 - QUIC 屏蔽：对代理连接屏蔽 UDP/443，减少部分网络环境下的海外连接问题
 - 广告过滤：使用 `AdvertisingLite`，相较完整版规则覆盖更保守、误杀风险较低
 - Google 分流：使用本仓库 `Google.list`，把 Gemini、AI Studio、NotebookLM 等 Google AI 服务归到 `🔍 谷歌服务`
-- Apple 分流：Apple 主服务默认直连，APNs 推送域名单独放到 ` Apple推送`
+- Apple 分流：Apple 服务默认直连；APNs 域名和 TCP 5223 流量归入独立 ` Apple推送` 组，默认 DIRECT
 - 国内分流：使用 `China` 域名规则 + `GEOIP CN`，减少大型 `ChinaMax` 规则集的负担
 - 默认不启用 MITM / URL Rewrite，减少证书、兼容性和耗电负担
 
@@ -114,7 +118,7 @@ https://raw.githubusercontent.com/YuhangNie/Shadowrocket-Rules/main/Shadowrocket
 - 地区分组通过节点名称关键词自动匹配，已补充 `新加坡 / 英国 / 澳大利亚` 分组，并尽量减少 `US / AU`、`流量提示` 这类误匹配
 - `🚀 节点选择` 现在直接支持 `PROXY`，也就是跟随 Home 页当前节点；如果切到某地区组，在该组被使用时按 4 小时周期测速并选择最低延迟节点
 - AI 服务默认跟随 `🚀 节点选择`，需要固定美国出口时可在策略组内切换
-- `AI.list` 已移除 Google AI 和苹果域名，避免 Google AI 规则与 Google 主规则分裂，也避免 App Store、iCloud、系统服务误走 AI 节点
+- `AI.list` 已移除 Google AI、Apple 域名、普通 `www.bing.com` 搜索规则以及宽泛的 Claude/Anthropic 关键词；Copilot 的 `sydney.bing.com` 仍走 AI 组，普通 Bing 域名由 Microsoft 规则接管
 - 如果你的运营商或机场对 IPv6 支持较差，可把 `ipv6 = true` 改回 `false`
 - 如需自定义 `google.cn` 跳转或 HTTPS 解密，再单独添加 Rewrite / MITM 即可
 - 如果你启用可选 `YouTube` 模块，需要在 Shadowrocket 中安装并信任 CA 证书，否则 MITM 规则不会完整生效
@@ -122,12 +126,14 @@ https://raw.githubusercontent.com/YuhangNie/Shadowrocket-Rules/main/Shadowrocket
 
 ## 省电取舍
 
-- DNS：Shadowrocket 会并发查询 `dns-server` 中的地址；当前保留两个 DoH 而移除原有的明文 DNS 上游。若出现 DNS 延迟或解析失败，可恢复原有明文备用上游或调整系统回退。
-- 地区测速组在流量命中该组后按 4 小时周期重测；上游当前周期为 10 分钟，会带来更频繁的探测，不建议为省电需求合并。选择首页 `PROXY` 可跟随当前节点，不会触发地区自动测速组。
+- DNS：Shadowrocket 对 `dns-server` 中配置的两个 DoH 并发查询并使用先返回结果；`fallback-dns-server = system` 是有效的系统 DNS 回退。没有证据表明每个 DoH 请求都会新建 TLS 连接或当前配置必然发生 bootstrap 死锁，弱网下仍应实测解析时延。
+- 地区测速组在流量命中该组后按 4 小时周期重测；Shadowrocket 手册描述的是组命中后使用最近测试结果并按 interval 启动下一轮，没有证据表明每次 Wi-Fi/蜂窝切换都会强制同时测速全部 8 组。选择首页 `PROXY` 不会走这些地区 url-test 组。
+- iOS 未公开一个适用于所有设备/系统版本的 NetworkExtension 固定 Jetsam 内存上限；规则条数不能直接推导进程必被杀。应以设备 Jetsam 日志和实际内存数据判断，保留 Domain Set 也会占用内存。
+- `Global_Domain.list` 的默认动作虽然与当前 `FINAL` 都指向节点选择，但它允许用户单独把“海外网站”切到 DIRECT/REJECT，并分类海外规则命中；删除后会改变此自定义能力，故保留。
 - `ChinaMax_Domain.list` 含约 11 万条域名；当前改用上游 `China_Domain.list`（约 3,700 条）并保留 `GEOIP CN`，同时减少约 12,500 条 `ChinaMax.list` IP 规则。代价是国内 IP 例外更依赖 GeoIP；若日志显示国内地址误走代理，可补精确规则或恢复 ChinaMax IP 规则。
 - `AdvertisingLite_Domain.list` 补齐 Lite 规则域名覆盖，但会增加规则索引内存；当前上游更新时间为 2025-12-08。内存压力优先于广告覆盖时，可移除该 Domain Set 行，只保留普通 `AdvertisingLite.list`。完整 `Advertising` 约 291,700 条、更新至 2026-10-20，覆盖更新但规则索引显著更大；按本配置的低功耗目标继续使用 Lite，若更重视新规则覆盖再考虑切换。
 - `China_Domain.list` 与当前 `AdvertisingLite_Domain.list` 存在相同及父子域名重叠；因此整个国内规则集必须留在广告规则之后，否则部分广告域名会改为直连。高频直连例外当前未被广告域名或关键词规则覆盖；`qlogo.cn` 命中 3 个广告子域，仍留在广告规则之后。规则集会远程更新，未来有重叠变化时应重新核对优先级。
-- Apple Push 规则必须排在 Apple 全域名集之前，否则 `push.apple.com` 可能先命中通用 Apple 规则，无法使用独立 APNs 策略组。
+- ApplePush 按 APNs 域名和 TCP 5223 端口分流，不把整个 `17.0.0.0/8` 强制直连；Apple 允许 APNs 经代理或直连，该网段还承载其他 Apple 服务。TCP 443 是 APNs 激活/5223 不可达时的回退端口，无法仅按端口区分所有 443 请求。
 - `shortconn.im.qcloud.com` 曾被上游显式直连，后续规则集中它可能被 `Global_Domain` 匹配；当前继续显式放在国内策略，避免腾讯 IM 连接绕行代理。
 - 不建议直接采用上游默认代理 Apple Push、禁用 IPv6、Cloudflare/Google DNS-over-Proxy 或全局 WebRTC 拦截；这些会改变推送或网络兼容行为，并非通用省电优化。
 - 关闭 Shadowrocket 的后台刷新可减少配置和订阅后台更新，但不等于关闭已启用的 VPN 隧道。待机功耗仍取决于节点协议、服务端心跳和应用自身的后台网络请求。
