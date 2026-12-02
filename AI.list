@@ -30,6 +30,11 @@ DOMAIN,copilot.microsoft.com
 DOMAIN,sydney.bing.com
 # > GitHub Copilot
 DOMAIN-SUFFIX,githubcopilot.com
+DOMAIN,copilot-proxy.githubusercontent.com
+
+# > Cursor
+DOMAIN-SUFFIX,cursor.com
+DOMAIN-SUFFIX,cursor.sh
 
 # > Grok
 DOMAIN-SUFFIX,grok.com
@@ -42,3 +47,11 @@ DOMAIN-SUFFIX,openrouter.ai
 DOMAIN-SUFFIX,perplexity.ai
 DOMAIN-SUFFIX,pplx.ai
 DOMAIN,pplx-res.cloudinary.com
+
+# > Poe / Mistral / Cohere / Meta AI / Midjourney
+DOMAIN-SUFFIX,poe.com
+DOMAIN-SUFFIX,mistral.ai
+DOMAIN-SUFFIX,cohere.com
+DOMAIN-SUFFIX,cohere.ai
+DOMAIN-SUFFIX,meta.ai
+DOMAIN-SUFFIX,midjourney.com

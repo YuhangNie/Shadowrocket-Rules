@@ -1,8 +1,0 @@
-# NAME: ApplePush
-# AUTHOR: YuhangNie
-# UPDATED: 2026-12-02
-# DOMAIN-SUFFIX: 1
-# TOTAL: 1
-
-# > Apple Push Notification service
-DOMAIN-SUFFIX,push.apple.com

@@ -30,13 +30,13 @@ https://raw.githubusercontent.com/YuhangNie/Shadowrocket-Rules/main/Shadowrocket
 | 🇺🇸 美国节点 | 自动测速 | 最低延迟节点 | 按节点名关键词匹配美国节点；该组被使用时每 4 小时测速 |
 | 🌐 其他节点 | 自动测速 | 最低延迟节点 | 匹配不属于以上地区且非信息提示的节点；该组被使用时每 4 小时测速 |
 | 🛑 广告拦截 | 手动选择 | `REJECT` | 命中广告规则后拒绝请求；如果手动切成 `DIRECT`，广告规则会放行 |
-| 🤖 AI 服务 | 手动选择 | 🚀 节点选择 | ChatGPT、Claude、Copilot、Grok、OpenRouter、Perplexity 等非 Google AI 服务，可切美国/台湾/新加坡/日本等非香港节点 |
+| 🤖 AI 服务 | 手动选择 | 🚀 节点选择 | ChatGPT、Claude、Copilot、Cursor、Grok、OpenRouter、Perplexity、Poe、Mistral、Cohere、Meta AI、Midjourney 等非 Google AI 服务，可切美国/台湾/新加坡/日本等非香港节点 |
 | 📹 油管视频 | 手动选择 | 🚀 节点选择 | YouTube 主业务分流（支持全部地区组），不等于 YouTube 去广告 |
 | 🔍 谷歌服务 | 手动选择 | 🚀 节点选择 | Google 搜索、Play、Gemini、AI Studio、NotebookLM、Antigravity 等 Google 域名（支持全部地区组） |
 | Ⓜ️ 微软服务 | 手动选择 | 🚀 节点选择 | Microsoft 海外服务（国内 `.cn`、世纪互联 `21v*` 与 `cn.bing.com` 已前置直连） |
 |  Apple服务 | 手动选择 | `DIRECT` | App Store、iCloud、系统服务等默认直连 |
 |  Apple推送 | 手动选择 | `DIRECT` | APNs 推送域名和 TCP 5223 单独分组，必要时可手动切到节点 |
-| 📲 电报消息 | 手动选择 | 🚀 节点选择 | Telegram 分流 |
+| 📲 电报消息 | 手动选择 | 🚀 节点选择 | Telegram 分流（支持单独切换新加坡/香港等地区组） |
 | 🐱 代码托管 | 手动选择 | 🚀 节点选择 | GitHub、GitLab、Atlassian（支持全部地区组） |
 | 🏠 私有网络 | 手动选择 | `DIRECT` | 局域网和私有地址直连 |
 | 🔒 国内服务 | 手动选择 | `DIRECT` | 国内站点、国内 AI 与 `GEOIP CN` 默认直连 |
@@ -57,7 +57,7 @@ https://raw.githubusercontent.com/YuhangNie/Shadowrocket-Rules/main/Shadowrocket
 | 6 | 🔒 微信 HTTP DNS IP（`119.29.29.98/31`） | DIRECT |
 | 7 |  Apple推送域名（`push.apple.com`） | DIRECT |
 | 8 |  Apple服务 | DIRECT |
-| 9 | 🤖 AI 服务（ChatGPT、Claude、Copilot、Grok、OpenRouter、Perplexity 等） | 节点选择 |
+| 9 | 🤖 AI 服务（ChatGPT、Claude、Copilot、Cursor、Grok、OpenRouter、Perplexity 等） | 节点选择 |
 | 10 | 📹 油管视频 | 节点选择 |
 | 11 | 🔒 Google 中国区可直连资源（`gstatic.cn`、`googleapis.cn`、`recaptcha-cn.net` 等） | DIRECT |
 | 12 | 🔍 谷歌服务（上游 `Google.list` + `antigravity-unleash.goog`） | 节点选择 |
@@ -74,7 +74,6 @@ https://raw.githubusercontent.com/YuhangNie/Shadowrocket-Rules/main/Shadowrocket
 
 - [blackmatrix7/ios_rule_script](https://github.com/blackmatrix7/ios_rule_script) — 主要规则集（含 `AdvertisingLite`、`Apple`、`YouTube`、`Google`、`Telegram`、`GitHub`、`GitLab`、`Atlassian`、`Microsoft`、`China`、`Global`、`Lan`）
 - 本仓库自维护 `AI.list` — 非 Google AI 服务精简规则（已剔除通用第三方 SaaS 域名和死规则）
-- 本仓库自维护 `ApplePush.list` — Apple Push Notification service 规则
 
 ## 其他特性
 
@@ -84,7 +83,7 @@ https://raw.githubusercontent.com/YuhangNie/Shadowrocket-Rules/main/Shadowrocket
 - 直连例外：未被 `China_Domain` 收录的 `doubao.com`、`deepseek.com`、`deepseeksvc.com`、`xet.tech` 显式走 `🔒 国内服务`，免去一次 GEOIP 解析
 - 中国微软直连：在 `Microsoft.list` 之前先将 `.cn`、`cn.bing.com` 与世纪互联 `21v*` 域名导流到 `🔒 国内服务`，避免国内必应和 Azure 中国绕道海外代理
 - `skip-proxy` 中的地址交由 TUN 接口处理，不等于强制直连；若已启用 TUN 模式，该列表可能被忽略，Apple 域名仍由规则组决定策略
-- DNS / 局域网兼容：反向 DNS、`.local`、mDNS 查询通过 `[Host]` 交给系统处理，并为微信相关域名返回真实 IP
+- DNS / 局域网兼容：反向 DNS、`.local`、mDNS 查询通过 `[Host]` 交给系统处理，并为公共 Wi-Fi 认证探测（`captive.apple.com`、`msftconnecttest.com`、`msftncsi.com`）、NTP 校时（`time.apple.com`、`*.ntp.org`）及微信相关域名返回真实 IP
 - DNS 劫持：拦截常见公共 DNS（包括 `8.8.8.8`、`1.1.1.1`、`223.5.5.5`、`119.29.29.29`）的 53 端口查询，防止硬编码明文 DNS 绕过规则
 - QUIC 屏蔽：对代理连接屏蔽 UDP/443，减少部分网络环境下的海外连接问题
 - 广告过滤：使用 `AdvertisingLite` 并补齐其未收录的 Google 中国区广告/统计域名，相较完整版规则覆盖更保守、误杀风险较低
