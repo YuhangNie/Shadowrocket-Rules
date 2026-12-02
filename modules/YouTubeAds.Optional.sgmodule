@@ -1,24 +1,19 @@
 #!name=YouTube Ads Optional
-#!desc=Optional YouTube ad blocking for Shadowrocket. Requires HTTPS decryption and is intentionally not enabled by default in the main profile.
+#!desc=Optional low-overhead YouTube ad endpoint blocking for Shadowrocket. Requires HTTPS decryption; intentionally avoids MITM on *.googlevideo.com video streams to prevent high battery drain and OOM.
 #!author=YuhangNie
 #!homepage=https://github.com/YuhangNie/Shadowrocket-Rules
 
 [Rule]
-URL-REGEX,^https:\/\/.+\.googlevideo\.com\/.+&oad,REJECT
-URL-REGEX,https?:\/\/.+\.googlevideo\.com\/ptracking\?pltype=adhost,REJECT
-URL-REGEX,https?:\/\/.+\.youtube\.com\/api\/stats\/ads,REJECT
-URL-REGEX,https?:\/\/.+\.youtube\.com\/get_midroll_,REJECT
-URL-REGEX,https?:\/\/.+\.youtube\.com\/pagead\/,REJECT
-URL-REGEX,https?:\/\/.+\.youtube\.com\/ptracking\?,REJECT
-URL-REGEX,https?:\/\/m\.youtube\.com\/_get_ads,REJECT
-URL-REGEX,https?:\/\/premiumyva\.appspot\.com\/vmclickstoadvertisersite,REJECT
-URL-REGEX,https?:\/\/s0\.2mdn\.net\/ads\/,REJECT
-URL-REGEX,https?:\/\/stats\.tubemogul\.com\/stats\/,REJECT
-URL-REGEX,https?:\/\/youtubei\.googleapis\.com\/.+ad_break,REJECT
-URL-REGEX,https?:\/\/youtubei\.googleapis\.com\/youtubei\/.+(ad|log),REJECT
-
-[URL Rewrite]
-ctier=[A-Z] citer=A 302
+URL-REGEX,^https?:\/\/.+\.youtube\.com\/api\/stats\/ads,REJECT
+URL-REGEX,^https?:\/\/.+\.youtube\.com\/get_midroll_,REJECT
+URL-REGEX,^https?:\/\/.+\.youtube\.com\/pagead\/,REJECT
+URL-REGEX,^https?:\/\/.+\.youtube\.com\/ptracking\?.*pltype=adhost,REJECT
+URL-REGEX,^https?:\/\/m\.youtube\.com\/_get_ads,REJECT
+URL-REGEX,^https?:\/\/premiumyva\.appspot\.com\/vmclickstoadvertisersite,REJECT
+URL-REGEX,^https?:\/\/s0\.2mdn\.net\/ads\/,REJECT
+URL-REGEX,^https?:\/\/stats\.tubemogul\.com\/stats\/,REJECT
+URL-REGEX,^https?:\/\/youtubei\.googleapis\.com\/youtubei\/v\d+\/ad_break,REJECT
+URL-REGEX,^https?:\/\/youtubei\.googleapis\.com\/youtubei\/v\d+\/log_event,REJECT
 
 [MITM]
-hostname = %APPEND% *.googlevideo.com, youtubei.googleapis.com, *.youtube.com, premiumyva.appspot.com, s0.2mdn.net, stats.tubemogul.com
+hostname = %APPEND% youtubei.googleapis.com, *.youtube.com, premiumyva.appspot.com, s0.2mdn.net, stats.tubemogul.com

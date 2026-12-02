@@ -1,3 +1,60 @@
+const PROMOTED_KEYS = [
+  "promoted",
+  "promotedContent",
+  "promotedContentType",
+  "promotedMetadata",
+  "promoted_metadata",
+  "promotedTrend",
+  "promotedTrendMetadata",
+  "promotedTweet",
+  "promotedTweetMetadata",
+  "sponsored",
+  "sponsoredContent",
+];
+
+const STRUCTURE_STRING_KEYS = [
+  "entryId",
+  "entryIdentifier",
+  "displayType",
+  "__typename",
+  "itemType",
+  "tweetDisplayType",
+];
+
+const PROMOTED_VALUE_RE = /(^|[-_])(promoted|sponsored|adslot|ad_slot)([-_]|$)|promoted(tweet|trend|content|metadata|entry)/i;
+
+const SKIP_SUBTREES = new Set([
+  "user_results",
+  "users",
+  "entities",
+  "extended_entities",
+  "card",
+  "quoted_status_result",
+  "quoted_status",
+  "retweeted_status_result",
+  "entries",
+  "items",
+  "moduleItems",
+  "tweets",
+  "timeline",
+]);
+
+const ARRAY_CONTAINERS = new Set(["entries", "items", "moduleItems", "tweets", "timeline"]);
+const OBJECT_CONTAINERS = new Set(["entry", "item", "tweet"]);
+
+function isTruthyPromotedValue(value) {
+  if (value === null || value === undefined || value === false || value === 0 || value === "") {
+    return false;
+  }
+  if (Array.isArray(value)) {
+    return value.length > 0;
+  }
+  if (typeof value === "object") {
+    return Object.keys(value).length > 0;
+  }
+  return true;
+}
+
 function containsPromoted(node, depth) {
   if (!node || depth > 14) return false;
   if (Array.isArray(node)) {
@@ -5,42 +62,20 @@ function containsPromoted(node, depth) {
   }
   if (typeof node !== "object") return false;
 
-  const promotedKeys = [
-    "promoted",
-    "promotedContent",
-    "promotedContentType",
-    "promotedMetadata",
-    "promoted_metadata",
-    "promotedTrend",
-    "promotedTrendMetadata",
-    "promotedTweet",
-    "promotedTweetMetadata",
-    "sponsored",
-    "sponsoredContent",
-  ];
-
-  for (const key of promotedKeys) {
-    if (Object.prototype.hasOwnProperty.call(node, key) && node[key] !== null && node[key] !== false) {
+  for (const key of PROMOTED_KEYS) {
+    if (Object.prototype.hasOwnProperty.call(node, key) && isTruthyPromotedValue(node[key])) {
       return true;
     }
   }
 
-  const stringKeys = [
-    "entryId",
-    "entryIdentifier",
-    "displayType",
-    "__typename",
-    "itemType",
-    "name",
-    "socialContext",
-    "tweetDisplayType",
-    "type",
-  ];
-  for (const key of stringKeys) {
-    if (typeof node[key] === "string" && /(promoted|sponsored|advertiser|adslot|ad_slot)/i.test(node[key])) return true;
+  for (const key of STRUCTURE_STRING_KEYS) {
+    if (typeof node[key] === "string" && PROMOTED_VALUE_RE.test(node[key])) {
+      return true;
+    }
   }
 
-  for (const value of Object.values(node)) {
+  for (const [key, value] of Object.entries(node)) {
+    if (SKIP_SUBTREES.has(key)) continue;
     if (value && typeof value === "object" && containsPromoted(value, depth + 1)) {
       return true;
     }
@@ -49,27 +84,33 @@ function containsPromoted(node, depth) {
   return false;
 }
 
-function prune(node, parentKey) {
+function prune(node, parentKey, state) {
   if (Array.isArray(node)) {
-    return node
-      .map((item) => {
-        if (["entries", "items", "moduleItems", "tweets", "timeline"].includes(parentKey) && containsPromoted(item, 0)) {
-          return null;
-        }
-        return prune(item, parentKey);
-      })
-      .filter((item) => item !== null);
+    const checkItems = ARRAY_CONTAINERS.has(parentKey);
+    const out = [];
+    for (const item of node) {
+      if (checkItems && containsPromoted(item, 0)) {
+        state.modified = true;
+        continue;
+      }
+      const cleaned = prune(item, parentKey, state);
+      if (cleaned !== null) {
+        out.push(cleaned);
+      }
+    }
+    return out;
   }
 
   if (!node || typeof node !== "object") return node;
 
   const out = {};
   for (const [key, value] of Object.entries(node)) {
-    if ((key === "entry" || key === "item" || key === "tweet") && containsPromoted(value, 0)) {
+    if (OBJECT_CONTAINERS.has(key) && containsPromoted(value, 0)) {
+      state.modified = true;
       continue;
     }
 
-    const cleaned = prune(value, key);
+    const cleaned = prune(value, key, state);
     if (cleaned !== null) {
       out[key] = cleaned;
     }
@@ -78,13 +119,19 @@ function prune(node, parentKey) {
 }
 
 try {
-  const body = $response.body || "";
-  if (!body.trim()) {
+  const body = ($response && typeof $response.body === "string") ? $response.body : "";
+  const trimmed = body.trim();
+  if (!trimmed || (trimmed[0] !== "{" && trimmed[0] !== "[")) {
     $done({});
   } else {
-    const data = JSON.parse(body);
-    const cleaned = prune(data, "");
-    $done({ body: JSON.stringify(cleaned) });
+    const data = JSON.parse(trimmed);
+    const state = { modified: false };
+    const cleaned = prune(data, "", state);
+    if (state.modified) {
+      $done({ body: JSON.stringify(cleaned) });
+    } else {
+      $done({});
+    }
   }
 } catch (error) {
   console.log("x-ads-clean error: " + error);

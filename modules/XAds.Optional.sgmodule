@@ -4,7 +4,7 @@
 #!homepage=https://github.com/YuhangNie/Shadowrocket-Rules
 
 [Script]
-X_Ads_Clean = type=http-response,pattern=^https?:\/\/((api|mobile)\.)?(x|twitter)\.com\/(i\/api\/)?(graphql|2\/timeline)\/,requires-body=1,script-path=https://raw.githubusercontent.com/YuhangNie/Shadowrocket-Rules/main/modules/x-ads-clean.js
+X_Ads_Clean = type=http-response,pattern=^https?:\/\/((api|mobile)\.)?(x|twitter)\.com\/(i\/api\/)?(graphql|2\/timeline)\/,requires-body=1,max-size=1048576,timeout=10,script-path=https://raw.githubusercontent.com/YuhangNie/Shadowrocket-Rules/main/modules/x-ads-clean.js
 
 [MITM]
 hostname = %APPEND% api.x.com,api.twitter.com,mobile.x.com,mobile.twitter.com,x.com,twitter.com
