@@ -39,20 +39,20 @@ https://raw.githubusercontent.com/YuhangNie/Shadowrocket-Rules/main/Shadowrocket
 | 📲 电报消息 | 手动选择 | 🚀 节点选择 | Telegram 分流 |
 | 🐱 代码托管 | 手动选择 | 🚀 节点选择 | GitHub、GitLab、Atlassian（支持全部地区组） |
 | 🏠 私有网络 | 手动选择 | `DIRECT` | 局域网和私有地址直连 |
-| 🔒 国内服务 | 手动选择 | `DIRECT` | 国内站点、`linux.do`、国内 AI 与 `GEOIP CN` 默认直连 |
+| 🔒 国内服务 | 手动选择 | `DIRECT` | 国内站点、国内 AI 与 `GEOIP CN` 默认直连 |
 | 🌍 海外网站 | 手动选择 | 🚀 节点选择 | 通用海外站点分流 |
 | 🐟 漏网之鱼 | 手动选择 | 🚀 节点选择 | 未命中任何规则时的兜底策略 |
 
 ## 分流规则
 
-规则从上到下匹配，命中后停止。本地与 LAN 规则、TCP 5223 的 APNs 规则以及少量未收录于国内规则集或被海外规则集误收的直连站点（如 `linux.do`、豆包、DeepSeek、`xet.tech`）在广告规则之前；其余广告规则先于业务分类。非 Google AI 走 `🤖 AI 服务`；Gemini、AI Studio、NotebookLM 等 Google AI 域名直接复用上游 `Google.list` + 补充规则，走 `🔍 谷歌服务`。
+规则从上到下匹配，命中后停止。本地与 LAN 规则、TCP 5223 的 APNs 规则以及少量未收录于国内规则集的直连站点（豆包、DeepSeek、`xet.tech`）在广告规则之前；其余广告规则先于业务分类。非 Google AI 走 `🤖 AI 服务`；Gemini、AI Studio、NotebookLM 等 Google AI 域名直接复用上游 `Google.list` + 补充规则，走 `🔍 谷歌服务`。
 
 | 优先级 | 服务 | 默认策略 |
 |--------|------|----------|
 | 1 | 🏠 本地域名 / 反向 DNS | DIRECT |
 | 2 | 🏠 局域网规则集 | DIRECT |
 | 3 |  Apple推送（TCP 5223） | DIRECT |
-| 4 | 🔒 显式直连例外（`linux.do`、豆包、DeepSeek、`xet.tech`） | DIRECT |
+| 4 | 🔒 显式直连例外（豆包、DeepSeek、`xet.tech`） | DIRECT |
 | 5 | 🛑 广告拦截（`AdvertisingLite` + Google 中国区广告/统计补漏） | REJECT |
 | 6 | 🔒 微信 HTTP DNS IP（`119.29.29.98/31`） | DIRECT |
 | 7 |  Apple推送域名（`push.apple.com`） | DIRECT |
@@ -79,9 +79,9 @@ https://raw.githubusercontent.com/YuhangNie/Shadowrocket-Rules/main/Shadowrocket
 ## 其他特性
 
 - 常驻连接：Shadowrocket → 设置 → 按需求连接 → 开启“始终开启”，并关闭“睡眠时断开”，让 iOS 在断开或重启后自动恢复 VPN 隧道
-- DNS：使用 DNSPod + AliDNS 两个 DoH 上游，设置 `dns-direct-system = false` 让直连域名也受 DoH 保护（防止 ISP 明文 DNS 劫持），并保留 `fallback-dns-server = system` 兜底
+- DNS：开启 `dns-direct-system = true`，让直连域名直接走系统 DNS（复用 iOS 缓存、更省电、国内 CDN 调度更准确）；需要本地解析判断 `GEOIP` 等场景走 DNSPod + AliDNS 两个 DoH 上游，`fallback-dns-server = system` 兜底
 - Domain Set：补齐 `AdvertisingLite`、Apple、China、Global 拆分出的完整域名集；使用 `China` 而不是体量更大的 `ChinaMax` 域名集，并保留 `GEOIP CN` 兜底
-- 直连例外：`linux.do`（原被 `Global_Domain` 收录导致走代理）以及未被 `China_Domain` 收录的 `doubao.com`、`deepseek.com`、`deepseeksvc.com`、`xet.tech` 显式走 `🔒 国内服务`
+- 直连例外：未被 `China_Domain` 收录的 `doubao.com`、`deepseek.com`、`deepseeksvc.com`、`xet.tech` 显式走 `🔒 国内服务`，免去一次 GEOIP 解析
 - 中国微软直连：在 `Microsoft.list` 之前先将 `.cn`、`cn.bing.com` 与世纪互联 `21v*` 域名导流到 `🔒 国内服务`，避免国内必应和 Azure 中国绕道海外代理
 - `skip-proxy` 中的地址交由 TUN 接口处理，不等于强制直连；若已启用 TUN 模式，该列表可能被忽略，Apple 域名仍由规则组决定策略
 - DNS / 局域网兼容：反向 DNS、`.local`、mDNS 查询通过 `[Host]` 交给系统处理，并为微信相关域名返回真实 IP
@@ -123,11 +123,11 @@ https://raw.githubusercontent.com/YuhangNie/Shadowrocket-Rules/main/Shadowrocket
 
 ## 省电取舍
 
-- DNS：Shadowrocket 对 `dns-server` 中配置的两个 DoH 并发查询并使用先返回结果；`dns-direct-system = false` 让直连域名也走 DoH，`fallback-dns-server = system` 作为系统 DNS 回退。弱网下若觉得 DoH 解析偏慢，可按需改回 `dns-direct-system = true`。
+- DNS：`dns-direct-system = true` 让直连域名直接走系统 DNS，避免高频国内 App 和后台心跳反复发起双路 DoH TLS 查询以降低待机功耗；仅需本地解析做 `GEOIP` 判定等场景使用 `dns-server` 的两个 DoH 上游，`fallback-dns-server = system` 兜底。若所在网络存在严重的运营商明文 DNS 劫持，可按需改为 `dns-direct-system = false`。
 - 地区测速组在流量命中该组后按 4 小时周期重测；选择首页 `PROXY` 不会触发这些地区 `url-test` 组。
 - iOS 未公开一个适用于所有设备/系统版本的 NetworkExtension 固定 Jetsam 内存上限；保留 Domain Set 会占用一定内存，如遇内存压力优先可移除 `AdvertisingLite_Domain.list`。
 - `Global_Domain.list` 的默认动作虽然与当前 `FINAL` 都指向节点选择，但它允许用户单独把“海外网站”切到 `DIRECT`/`REJECT`，并分类海外规则命中，故保留。
-- `ChinaMax_Domain.list` 含约 11 万条域名；当前使用上游 `China_Domain.list`（约 3,700 条）并保留 `GEOIP CN`，同时减少约 12,500 条 `ChinaMax.list` IP 规则。若日志显示有未收录国内站点（如 `linux.do`）误走代理，补精确直连规则即可。
+- `ChinaMax_Domain.list` 含约 11 万条域名；当前使用上游 `China_Domain.list`（约 3,700 条）并保留 `GEOIP CN`，同时减少约 12,500 条 `ChinaMax.list` IP 规则。若日志显示有未收录国内站点误走代理，补精确直连规则即可。
 - `China_Domain.list` 与 `AdvertisingLite_Domain.list` 存在相同及父子域名重叠，因此完整国内规则集必须留在广告规则之后；少量前置直连例外均已核对不与广告规则冲突。
 - ApplePush 按 APNs 域名和 TCP 5223 端口分流；上游 `Apple.list` 本身包含 `IP-CIDR,17.0.0.0/8,no-resolve`，在 ` Apple服务` 默认 `DIRECT` 时该网段纯 IP 连接仍默认直连，但用户可通过切换 ` Apple服务` 组来统一控制，而不是硬编码锁死直连。
 - 关闭 Shadowrocket 的后台刷新可减少配置和订阅后台更新，但不等于关闭已启用的 VPN 隧道。待机功耗仍取决于节点协议、服务端心跳和应用自身的后台网络请求。
