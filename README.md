@@ -74,7 +74,8 @@ https://raw.githubusercontent.com/YuhangNie/Shadowrocket-Rules/main/Shadowrocket
 
 ## 其他特性
 
-- 常驻连接：Shadowrocket → 设置 → 按需求连接 → 开启“始终开启”，并关闭“睡眠时断开”，让 iOS 在断开或重启后自动恢复 VPN 隧道
+- 常驻连接：默认通过首页总开关保持常驻，并关闭“睡眠时断开”；若在 Wi-Fi / 5G 切换时偶发隧道假死，建议在 Shadowrocket → 设置 → 按需求连接中关闭 `Always On`，并在订阅设置里将 `TCP Fast Open` 设为 `Off`
+- IPv6：默认 `ipv6 = false`，减少中国移动等 5G 双栈网络下的 AAAA 双倍查询、冗余发包与切换基站时的代理断流；若有纯 IPv6 节点或自建 IPv6 服务需求，再改回 `true`
 - 极简轻量规则：总规则数仅约 7,200 条（原始体积约 140 KB，线性关键词规则仅 30 条），大幅降低 iOS NetworkExtension 内存占用与 Jetsam 重启风险
 - DNS：开启 `dns-direct-system = true`，让直连域名直接走系统 DNS（复用 iOS 缓存、更省电、国内 CDN 调度更准确）；需要本地解析判断 `GEOIP` 等场景走 DNSPod + AliDNS 两个 DoH 上游，`fallback-dns-server = system` 兜底
 - 国内分流：使用 `China`（约 3,700 条）而不是体量更大的 `ChinaMax`（11 万+），并保留 `GEOIP CN` 兜底；未被 `China_Domain` 收录的 `doubao.com`、`deepseek.com`、`deepseeksvc.com`、`xet.tech` 显式直连
@@ -101,7 +102,7 @@ https://raw.githubusercontent.com/YuhangNie/Shadowrocket-Rules/main/Shadowrocket
 - 地区分组通过大小写不敏感正则自动匹配，支持 `HK01`/`HK_01`/`US01`/`GB01` 等常见命名，并排除节点名任意位置出现的流量/到期/公告/官网等提示信息
 - `🚀 节点选择` 直接支持 `PROXY`（跟随 Home 页当前节点）；切到某地区组时，在该组被使用时按 4 小时周期测速并选择最低延迟节点
 - `🤖 AI 服务` 默认跟随 `🚀 节点选择`，支持美国/台湾/新加坡/日本/英国/澳大利亚/其他地区切换（不包含香港节点）
-- 如果你的运营商或机场对 IPv6 支持较差或追求更低待机功耗，建议把 `ipv6 = true` 改为 `false`
+- 默认已关闭 IPv6（`ipv6 = false`）以提升 5G 蜂窝稳定性并降低功耗；如确有纯 IPv6 访问或 IPv6 节点需求，可改回 `ipv6 = true`
 
 ## 省电取舍
 
