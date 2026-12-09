@@ -51,7 +51,7 @@ https://raw.githubusercontent.com/YuhangNie/Shadowrocket-Rules/main/Shadowrocket
 | 1 | 🏠 本地域名 / 反向 DNS | DIRECT |
 | 2 | 🏠 局域网规则集 | DIRECT |
 | 3 |  Apple推送（TCP 5223） | DIRECT |
-| 4 | 🔒 显式直连例外（豆包、DeepSeek、`xet.tech`、微信 HTTP DNS IP） | DIRECT |
+| 4 | 🔒 显式直连例外（豆包、DeepSeek、`xet.tech`、OKX、微信 HTTP DNS IP） | DIRECT |
 | 5 |  Apple推送域名（`push.apple.com`） | DIRECT |
 | 6 |  Apple服务 | DIRECT |
 | 7 | 🤖 AI 服务（ChatGPT、Claude、Copilot、Cursor、Grok、OpenRouter、Perplexity 等） | 节点选择 |
@@ -78,7 +78,7 @@ https://raw.githubusercontent.com/YuhangNie/Shadowrocket-Rules/main/Shadowrocket
 - IPv6：默认 `ipv6 = false`，减少中国移动等 5G 双栈网络下的 AAAA 双倍查询、冗余发包与切换基站时的代理断流；若有纯 IPv6 节点或自建 IPv6 服务需求，再改回 `true`
 - 极简轻量规则：总规则数仅约 7,200 条（原始体积约 140 KB，线性关键词规则仅 30 条），大幅降低 iOS NetworkExtension 内存占用与 Jetsam 重启风险
 - DNS：开启 `dns-direct-system = true`，让直连域名直接走系统 DNS（复用 iOS 缓存、更省电、国内 CDN 调度更准确）；需要本地解析判断 `GEOIP` 等场景走 DNSPod + AliDNS 两个 DoH 上游，`fallback-dns-server = system` 兜底
-- 国内分流：使用 `China`（约 3,700 条）而不是体量更大的 `ChinaMax`（11 万+），并保留 `GEOIP CN` 兜底；未被 `China_Domain` 收录的 `doubao.com`、`deepseek.com`、`deepseeksvc.com`、`xet.tech` 显式直连
+- 国内分流：使用 `China`（约 3,700 条）而不是体量更大的 `ChinaMax`（11 万+），并保留 `GEOIP CN` 兜底；未被 `China_Domain` 收录的 `doubao.com`、`deepseek.com`、`deepseeksvc.com`、`xet.tech` 以及 OKX 域名显式直连
 - 高频海外直通：用 30 余条高频海外域名（X、Linux.do、Reddit、Discord、Wikipedia、Instagram 等）替代 3.5 万条 `Global_Domain`，既免去高频站点的本地 DNS/GEOIP 查询，又将规则体量削减近半
 - 中国微软直连：在 `Microsoft.list` 之前先将 `.cn`、`cn.bing.com` 与世纪互联 `21v*` 域名导流到 `🔒 国内服务`，避免国内必应和 Azure 中国绕道海外代理
 - DNS / 局域网兼容：反向 DNS、`.local`、mDNS 查询通过 `[Host]` 交给系统处理，并为公共 Wi-Fi 认证探测（`captive.apple.com`、`msftconnecttest.com`、`msftncsi.com`）、NTP 校时（`time.apple.com`、`*.ntp.org`）及微信相关域名返回真实 IP
