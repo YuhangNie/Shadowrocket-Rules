@@ -1,0 +1,9 @@
+#!name=Wold Domestic Relay
+#!desc=Route wold/WestData entry domains to domestic relay CNAME endpoints.
+#!author=YuhangNie
+#!homepage=https://github.com/YuhangNie/Shadowrocket-Rules
+
+[Host]
+cos-ap-beijing.toshiba-nvme.com = st-grok-beijing.micron-nvme.com
+oss-cn-guangzhou.toshiba-nvme.com = st-grok-guangzhou.micron-nvme.com
+oss-cn-shanghai.toshiba-nvme.com = st-grok-shanghai.micron-nvme.com

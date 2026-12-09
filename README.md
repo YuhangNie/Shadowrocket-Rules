@@ -88,14 +88,20 @@ https://raw.githubusercontent.com/YuhangNie/Shadowrocket-Rules/main/Shadowrocket
 - Apple 分流：Apple 服务默认直连；APNs 域名和 TCP 5223 流量归入独立 ` Apple推送` 组，默认 DIRECT
 - 默认不启用广告规则、MITM 与 URL Rewrite，最大限度减少后台重试、证书兼容性和耗电负担
 
-## 可选去广告模块
+## 可选模块
 
-主配置默认不包含域名广告过滤和 MITM，避免在不开 HTTPS 解密时既拦不住主流 App 信息流广告，又引入 3.8 万条规则内存占用和 App 后台 `REJECT` 重试耗电。如有定向去广告需求，可按需导入仓库内的可选模块：
+主配置默认不包含域名广告过滤和 MITM，避免在不开 HTTPS 解密时既拦不住主流 App 信息流广告，又引入 3.8 万条规则内存占用和 App 后台 `REJECT` 重试耗电。如有定向需求，可按需导入仓库内的可选模块：
+
+- [modules/WoldRelayHost.Optional.sgmodule](./modules/WoldRelayHost.Optional.sgmodule)：将 `wold` / `WestData` 订阅节点域名映射到国内高速专线入口（不含 MITM，无需安装证书）。
+  - Raw 链接：`https://raw.githubusercontent.com/YuhangNie/Shadowrocket-Rules/main/modules/WoldRelayHost.Optional.sgmodule`
+  - 扫描二维码一键导入模块：
+
+  <img width="200" height="200" alt="Wold 国内专线 Host 模块二维码" src="./assets/wold-relay-host-qr.png" />
 
 - [modules/YouTubeAds.Optional.sgmodule](./modules/YouTubeAds.Optional.sgmodule)：仅针对 `youtube.com`、`youtubei.googleapis.com` 等接口层广告路径精确拦截，**故意不对 `*.googlevideo.com` 视频流启用 MITM**，避免全量视频流量解密导致的高发热、高耗电与 OOM。
 - [modules/XAds.Optional.sgmodule](./modules/XAds.Optional.sgmodule)：对 `X/Twitter` GraphQL 时间线响应做 JSON 裁剪，仅基于时间线结构字段和非空 `promoted*` 元数据移除广告条目，跳过用户资料与推文正文子树避免误删正常推文，且无广告时不重写响应体。
 
-> 启用可选模块需要在 Shadowrocket 中安装并信任 CA 证书；HTTPS 解密会增加耗电，如遇续航或 App 兼容性问题建议关闭模块。
+> 启用可选去广告模块（YouTube / X）需要在 Shadowrocket 中安装并信任 CA 证书；HTTPS 解密会增加耗电，如遇续航或 App 兼容性问题建议关闭模块。`WoldRelayHost` 模块仅包含 `[Host]` 映射，无需 MITM 与证书。
 
 ## 注意事项
 
