@@ -1,122 +1,148 @@
 # Shadowrocket 配置文件
 
-一份适合中国大陆 iPhone 省电常驻的 Shadowrocket 规则配置，重点兼顾国内 App、海外网站、AI 服务、低内存与低功耗。
+一份面向中国大陆 iPhone 省电常驻的 Shadowrocket 规则配置，重点兼顾国内 App、海外网站、AI 服务、低内存、低功耗与 5G 蜂窝稳定性。
 
 ## 快速开始
 
 1. 复制配置文件的 Raw 链接
-https://raw.githubusercontent.com/YuhangNie/Shadowrocket-Rules/main/Shadowrocket.conf
-2. 打开 Shadowrocket → 配置 → 右上角 `+` → 粘贴链接 → 下载
+   `https://raw.githubusercontent.com/YuhangNie/Shadowrocket-Rules/main/Shadowrocket.conf`
+2. 打开 Shadowrocket → **配置（Config）** → 右上角 `+` → 粘贴链接 → 下载
 3. 点击已下载的配置，设为使用中（✔️）
 4. 首页添加你自己的节点或订阅
 5. 连通性测试，选择可用节点连接
 
-或者扫描二维码
+或者扫描二维码：
 
 <img width="200" height="200" alt="Shadowrocket 配置二维码" src="./assets/shadowrocket-config-qr.png" />
 
+## 仓库结构
+
+| 路径 | 作用 |
+|------|------|
+| [Shadowrocket.conf](./Shadowrocket.conf) | 主配置文件（约 7,240 条规则 / ~136 KB，无广告拦截、无 MITM、`ipv6 = false`、`dns-direct-system = true`） |
+| [AI.list](./AI.list) | 自维护的非 Google AI 服务规则集（ChatGPT、Claude、Copilot、Cursor、Grok、OpenRouter、Perplexity 等） |
+| [modules/WoldRelayHost.Optional.sgmodule](./modules/WoldRelayHost.Optional.sgmodule) | 可选模块：补回 `wold` / `WestData` 订阅丢失的国内专线 `[Host]` 映射（无 MITM） |
+| [modules/YouTubeAds.Optional.sgmodule](./modules/YouTubeAds.Optional.sgmodule) | 可选模块：低开销 YouTube 接口层去广告（不解密视频流 `*.googlevideo.com`） |
+| [modules/XAds.Optional.sgmodule](./modules/XAds.Optional.sgmodule) & [modules/x-ads-clean.js](./modules/x-ads-clean.js) | 可选模块：裁剪 X/Twitter GraphQL 时间线响应中的推广条目 |
+| [assets/shadowrocket-config-qr.png](./assets/shadowrocket-config-qr.png) | 主配置导入二维码 |
+| [assets/wold-relay-host-qr.png](./assets/wold-relay-host-qr.png) | `WoldRelayHost` 模块一键导入二维码 |
 
 ## 策略组说明
 
 | 策略组 | 类型 | 默认策略 | 说明 |
 |--------|------|----------|------|
 | 🚀 节点选择 | 手动选择 | `PROXY` | Home 页主策略，可跟随当前节点，也可切到各地区自动测速组或直连 |
-| 🇭🇰 香港节点 | 自动测速 | 最低延迟节点 | 按节点名关键词匹配香港节点（大小写不敏感，兼容 `HK01`/`HK_01` 并排除任意位置的流量/公告信息节点）；该组被使用时每 4 小时测速 |
-| 🇹🇼 台湾节点 | 自动测速 | 最低延迟节点 | 按节点名关键词匹配台湾节点；该组被使用时每 4 小时测速 |
-| 🇯🇵 日本节点 | 自动测速 | 最低延迟节点 | 按节点名关键词匹配日本节点；该组被使用时每 4 小时测速 |
-| 🇸🇬 新加坡节点 | 自动测速 | 最低延迟节点 | 按节点名关键词匹配新加坡节点；该组被使用时每 4 小时测速 |
-| 🇬🇧 英国节点 | 自动测速 | 最低延迟节点 | 按节点名关键词匹配英国节点（含 `UK`/`GB`/`GBR`，并避开 `100GB` 类流量数字）；该组被使用时每 4 小时测速 |
-| 🇦🇺 澳大利亚节点 | 自动测速 | 最低延迟节点 | 按节点名关键词匹配澳大利亚节点；该组被使用时每 4 小时测速 |
-| 🇺🇸 美国节点 | 自动测速 | 最低延迟节点 | 按节点名关键词匹配美国节点；该组被使用时每 4 小时测速 |
-| 🌐 其他节点 | 自动测速 | 最低延迟节点 | 匹配不属于以上地区且非信息提示的节点；该组被使用时每 4 小时测速 |
-| 🤖 AI 服务 | 手动选择 | 🚀 节点选择 | ChatGPT、Claude、Copilot、Cursor、Grok、OpenRouter、Perplexity、Poe、Mistral、Cohere、Meta AI、Midjourney 等非 Google AI 服务，可切美国/台湾/新加坡/日本等非香港节点 |
-| 📹 油管视频 | 手动选择 | 🚀 节点选择 | YouTube 主业务分流（支持全部地区组），不等于 YouTube 去广告 |
-| 🔍 谷歌服务 | 手动选择 | 🚀 节点选择 | Google 搜索、Play、Gemini、AI Studio、NotebookLM、Antigravity 等 Google 域名（支持全部地区组） |
+| 🇭🇰 香港节点 | 自动测速 | 最低延迟节点 | 大小写不敏感匹配香港节点（兼容 `HK01`/`HK_01`，排除任意位置的流量/到期/公告信息节点）；命中后每 4 小时测速 |
+| 🇹🇼 台湾节点 | 自动测速 | 最低延迟节点 | 自动匹配台湾节点（含 `🇨🇳 Taiwan` 类命名）；命中后每 4 小时测速 |
+| 🇯🇵 日本节点 | 自动测速 | 最低延迟节点 | 自动匹配日本节点；命中后每 4 小时测速 |
+| 🇸🇬 新加坡节点 | 自动测速 | 最低延迟节点 | 自动匹配新加坡节点；命中后每 4 小时测速 |
+| 🇬🇧 英国节点 | 自动测速 | 最低延迟节点 | 自动匹配英国节点（含 `UK`/`GB`/`GBR`，并避开 `100GB` 类流量数字）；命中后每 4 小时测速 |
+| 🇦🇺 澳大利亚节点 | 自动测速 | 最低延迟节点 | 自动匹配澳大利亚节点；命中后每 4 小时测速 |
+| 🇺🇸 美国节点 | 自动测速 | 最低延迟节点 | 自动匹配美国节点；命中后每 4 小时测速 |
+| 🌐 其他节点 | 自动测速 | 最低延迟节点 | 匹配不属于以上地区且非信息提示的节点；命中后每 4 小时测速 |
+| 🤖 AI 服务 | 手动选择 | 🚀 节点选择 | ChatGPT、Claude、Copilot、Cursor、Grok、OpenRouter、Perplexity、Poe、Mistral、Cohere、Meta AI、Midjourney 等（支持非香港地区切换） |
+| 📹 油管视频 | 手动选择 | 🚀 节点选择 | YouTube 主业务分流（支持全部地区组），不含视频流去广告 |
+| 🔍 谷歌服务 | 手动选择 | 🚀 节点选择 | Google 搜索、Play、Gemini、AI Studio、NotebookLM、Antigravity 等（支持全部地区组） |
 | Ⓜ️ 微软服务 | 手动选择 | 🚀 节点选择 | Microsoft 海外服务（国内 `.cn`、世纪互联 `21v*` 与 `cn.bing.com` 已前置直连） |
 |  Apple服务 | 手动选择 | `DIRECT` | App Store、iCloud、系统服务等默认直连 |
-|  Apple推送 | 手动选择 | `DIRECT` | APNs 推送域名和 TCP 5223 单独分组，必要时可手动切到节点 |
+|  Apple推送 | 手动选择 | `DIRECT` | APNs 推送域名（`push.apple.com`）与 TCP 5223 独立分组，必要时可切到代理 |
 | 📲 电报消息 | 手动选择 | 🚀 节点选择 | Telegram 分流（支持单独切换新加坡/香港等地区组） |
 | 🐱 代码托管 | 手动选择 | 🚀 节点选择 | GitHub、GitLab、Atlassian（支持全部地区组） |
 | 🏠 私有网络 | 手动选择 | `DIRECT` | 局域网和私有地址直连 |
-| 🔒 国内服务 | 手动选择 | `DIRECT` | 国内站点、国内 AI 与 `GEOIP CN` 默认直连 |
+| 🔒 国内服务 | 手动选择 | `DIRECT` | 国内站点、国内 AI、OKX 与 `GEOIP CN` 默认直连 |
 | 🌍 海外网站 | 手动选择 | 🚀 节点选择 | 高频海外主站直通列表（X、Linux.do、Reddit、Discord、Wikipedia、Instagram 等） |
 | 🐟 漏网之鱼 | 手动选择 | 🚀 节点选择 | 未命中任何规则时的兜底策略 |
 
 ## 分流规则
 
-规则从上到下匹配，命中后停止。主配置主打轻量化与低功耗：移除了 3.8 万条 `AdvertisingLite`（避免不开 MITM 收益低却引发 App 后台 REJECT 重试耗电）以及 3.5 万条 `Global_Domain`（改用精简高频海外直通列表 + `GEOIP CN` / `FINAL` 兜底），总规则量仅约 7,200 条（约 140 KB）。
+规则从上到下匹配，命中后停止。主配置移除了 3.8 万条 `AdvertisingLite`（避免不开 MITM 收益低却引发 App 后台 `REJECT` 重试耗电）以及 3.5 万条 `Global_Domain`（改用精简高频海外直通列表 + `GEOIP CN` / `FINAL` 兜底），总规则量仅约 **7,240 条（~136 KB，线性关键词仅 30 条）**。
 
 | 优先级 | 服务 | 默认策略 |
 |--------|------|----------|
-| 1 | 🏠 本地域名 / 反向 DNS | DIRECT |
-| 2 | 🏠 局域网规则集 | DIRECT |
+| 1 | 🏠 本地域名 / 反向 DNS（`localhost`、`.local`、`*.arpa`） | DIRECT |
+| 2 | 🏠 局域网规则集（`Lan.list`） | DIRECT |
 | 3 |  Apple推送（TCP 5223） | DIRECT |
-| 4 | 🔒 显式直连例外（豆包、DeepSeek、`xet.tech`、OKX、微信 HTTP DNS IP） | DIRECT |
+| 4 | 🔒 显式直连例外（豆包、DeepSeek、`xet.tech`、汽水音乐/字节系 `qishui.com`/`ndcpp.com`/`byteeffecttos.com`、OKX 及 `okx.com.cdn.cloudflare.net`/`cnouyi.pizza`、微信 HTTP DNS IP） | DIRECT |
 | 5 |  Apple推送域名（`push.apple.com`） | DIRECT |
-| 6 |  Apple服务 | DIRECT |
-| 7 | 🤖 AI 服务（ChatGPT、Claude、Copilot、Cursor、Grok、OpenRouter、Perplexity 等） | 节点选择 |
-| 8 | 📹 油管视频 | 节点选择 |
-| 9 | 🔒 Google 中国区可直连资源（`gstatic.cn`、`googleapis.cn`、`recaptcha-cn.net` 等） | DIRECT |
-| 10 | 🔍 谷歌服务（上游 `Google.list` + `antigravity-unleash.goog`） | 节点选择 |
-| 11 | 📲 电报消息 | 节点选择 |
-| 12 | 🐱 代码托管（GitHub、GitLab、Atlassian） | 节点选择 |
+| 6 |  Apple服务（`Apple` + `Apple_Domain`） | DIRECT |
+| 7 | 🤖 AI 服务（自维护 `AI.list`） | 节点选择 |
+| 8 | 📹 油管视频（`YouTube.list`） | 节点选择 |
+| 9 | 🔒 Google 中国区可直连资源（`gstatic.cn`、`googleapis.cn`、`gvt1/2-cn.com`、`recaptcha-cn.net`） | DIRECT |
+| 10 | 🔍 谷歌服务（上游 `Google.list` + 内联 `antigravity-unleash.goog`） | 节点选择 |
+| 11 | 📲 电报消息（`Telegram.list`） | 节点选择 |
+| 12 | 🐱 代码托管（`GitHub`、`GitLab`、`Atlassian`） | 节点选择 |
 | 13 | 🔒 中国大陆 `.cn`、世纪互联（`21v*`）与 `cn.bing.com` | DIRECT |
-| 14 | Ⓜ️ 微软服务 | 节点选择 |
-| 15 | 🔒 国内服务（`China`） | DIRECT |
-| 16 | 🌍 高频海外网站直通列表（X、Linux.do、Reddit、Discord 等） | 节点选择 |
-| 17 | GEOIP CN | DIRECT |
-| 18 | 🐟 漏网之鱼（兜底） | 节点选择 |
+| 14 | Ⓜ️ 微软服务（`Microsoft.list`） | 节点选择 |
+| 15 | 🔒 国内服务（`China` + `China_Domain`） | DIRECT |
+| 16 | 🌍 高频海外网站直通列表（33 条核心域名：X、Linux.do/`ldstatic.com`、Reddit、Discord、Wikipedia、Instagram 等） | 节点选择 |
+| 17 | `GEOIP,CN` | DIRECT |
+| 18 | 🐟 漏网之鱼（`FINAL` 兜底） | 节点选择 |
 
 ## 规则集来源
 
-- [blackmatrix7/ios_rule_script](https://github.com/blackmatrix7/ios_rule_script) — 主要规则集（含 `Apple`、`YouTube`、`Google`、`Telegram`、`GitHub`、`GitLab`、`Atlassian`、`Microsoft`、`China`、`Lan`）
-- 本仓库自维护 `AI.list` — 非 Google AI 服务精简规则（已剔除通用第三方 SaaS 域名和死规则）
+- [blackmatrix7/ios_rule_script](https://github.com/blackmatrix7/ios_rule_script) — 上游规则集（`Apple`、`YouTube`、`Google`、`Telegram`、`GitHub`、`GitLab`、`Atlassian`、`Microsoft`、`China`、`Lan`，自动跟随上游更新）
+- 本仓库自维护 [AI.list](./AI.list) — 精简非 Google AI 服务规则（已剔除通用第三方 SaaS 域名和历史单机 IP）
 
-## 其他特性
+## 核心设计特点
 
-- 常驻连接：默认通过首页总开关保持常驻，并关闭“睡眠时断开”；若在 Wi-Fi / 5G 切换时偶发隧道假死，建议在 Shadowrocket → 设置 → 按需求连接中关闭 `Always On`，并在订阅设置里将 `TCP Fast Open` 设为 `Off`
-- IPv6：默认 `ipv6 = false`，减少中国移动等 5G 双栈网络下的 AAAA 双倍查询、冗余发包与切换基站时的代理断流；若有纯 IPv6 节点或自建 IPv6 服务需求，再改回 `true`
-- 极简轻量规则：总规则数仅约 7,200 条（原始体积约 140 KB，线性关键词规则仅 30 条），大幅降低 iOS NetworkExtension 内存占用与 Jetsam 重启风险
-- DNS：开启 `dns-direct-system = true`，让直连域名直接走系统 DNS（复用 iOS 缓存、更省电、国内 CDN 调度更准确）；需要本地解析判断 `GEOIP` 等场景走 DNSPod + AliDNS 两个 DoH 上游，`fallback-dns-server = system` 兜底
-- 国内分流：使用 `China`（约 3,700 条）而不是体量更大的 `ChinaMax`（11 万+），并保留 `GEOIP CN` 兜底；未被 `China_Domain` 收录的 `doubao.com`、`deepseek.com`、`deepseeksvc.com`、`xet.tech` 以及 OKX 域名显式直连
-- 高频海外直通：用 30 余条高频海外域名（X、Linux.do、Reddit、Discord、Wikipedia、Instagram 等）替代 3.5 万条 `Global_Domain`，既免去高频站点的本地 DNS/GEOIP 查询，又将规则体量削减近半
-- 中国微软直连：在 `Microsoft.list` 之前先将 `.cn`、`cn.bing.com` 与世纪互联 `21v*` 域名导流到 `🔒 国内服务`，避免国内必应和 Azure 中国绕道海外代理
-- DNS / 局域网兼容：反向 DNS、`.local`、mDNS 查询通过 `[Host]` 交给系统处理，并为公共 Wi-Fi 认证探测（`captive.apple.com`、`msftconnecttest.com`、`msftncsi.com`）、NTP 校时（`time.apple.com`、`*.ntp.org`）及微信相关域名返回真实 IP
-- DNS 劫持：拦截常见公共 DNS（包括 `8.8.8.8`、`1.1.1.1`、`223.5.5.5`、`119.29.29.29`）的 53 端口查询，防止硬编码明文 DNS 绕过规则
-- QUIC 屏蔽：对代理连接屏蔽 UDP/443，减少部分网络环境下的海外连接问题
-- Google 分流：直接引用上游 `blackmatrix7` 的 `Google.list`（自动跟随上游更新），仅内联补充 1 条上游未覆盖的 `antigravity-unleash.goog`，并将可直连的中国区静态资源域名（`gstatic.cn`、`googleapis.cn`、`recaptcha-cn.net` 等）前置直连
-- Apple 分流：Apple 服务默认直连；APNs 域名和 TCP 5223 流量归入独立 ` Apple推送` 组，默认 DIRECT
-- 默认不启用广告规则、MITM 与 URL Rewrite，最大限度减少后台重试、证书兼容性和耗电负担
+- **极简轻量**：总规则数由 80,596 条精简至约 7,240 条（降幅 91%），极大降低 iOS NetworkExtension 内存占用与 Jetsam 静默重启风险。
+- **DNS 与局域网兼容**：`dns-direct-system = true` 让直连域名直接走系统 DNS（复用 iOS 缓存、更省电、国内 CDN 调度准确）；需要本地解析判断 `GEOIP` 时走 DNSPod + AliDNS 双 DoH，`fallback-dns-server = system` 兜底；为公共 Wi-Fi 认证（`captive.apple.com`、`msftconnecttest.com`、`msftncsi.com`）、NTP 校时（`time.apple.com`、`*.ntp.org`）及微信资源返回真实 IP。
+- **DNS 劫持与 QUIC 控制**：劫持常见公共 DNS 的 53 端口查询防止绕过规则；`block-quic = all-proxy` 仅对代理侧屏蔽 UDP/443，不影响国内直连 QUIC。
+- **默认关闭 IPv6（`ipv6 = false`）**：消除中国移动等 5G 双栈网络下的 AAAA 双倍查询、冗余发包与切基站代理断流（若有纯 IPv6 节点或自建 IPv6 需求再改回 `true`）。
+- **默认无广告拦截与 MITM**：减少后台重试耗电与证书兼容问题，需要时通过可选模块按需启用。
 
 ## 可选模块
 
-主配置默认不包含域名广告过滤和 MITM，避免在不开 HTTPS 解密时既拦不住主流 App 信息流广告，又引入 3.8 万条规则内存占用和 App 后台 `REJECT` 重试耗电。如有定向需求，可按需导入仓库内的可选模块：
-
-- [modules/WoldRelayHost.Optional.sgmodule](./modules/WoldRelayHost.Optional.sgmodule)：将 `wold` / `WestData` 订阅节点域名映射到国内高速专线入口（不含 MITM，无需安装证书）。
+- **[WoldRelayHost.Optional.sgmodule](./modules/WoldRelayHost.Optional.sgmodule)**（`wold` / `WestData` 订阅用户推荐）
+  - **作用**：Shadowrocket 通过订阅导入节点时只会读取 `[Proxy]`，会丢失原订阅自带的 `[Host]` 映射，导致全部 63 个节点回退到海外日本备胎 IP（170~250ms，易被广东移动 5G 跨境阻断）。启用该模块后可恢复指向广州/上海国内高速专线入口的 CNAME 映射（无需 MITM 与证书）。
   - Raw 链接：`https://raw.githubusercontent.com/YuhangNie/Shadowrocket-Rules/main/modules/WoldRelayHost.Optional.sgmodule`
   - 扫描二维码一键导入模块：
 
   <img width="200" height="200" alt="Wold 国内专线 Host 模块二维码" src="./assets/wold-relay-host-qr.png" />
 
-- [modules/YouTubeAds.Optional.sgmodule](./modules/YouTubeAds.Optional.sgmodule)：仅针对 `youtube.com`、`youtubei.googleapis.com` 等接口层广告路径精确拦截，**故意不对 `*.googlevideo.com` 视频流启用 MITM**，避免全量视频流量解密导致的高发热、高耗电与 OOM。
-- [modules/XAds.Optional.sgmodule](./modules/XAds.Optional.sgmodule)：对 `X/Twitter` GraphQL 时间线响应做 JSON 裁剪，仅基于时间线结构字段和非空 `promoted*` 元数据移除广告条目，跳过用户资料与推文正文子树避免误删正常推文，且无广告时不重写响应体。
+- **[YouTubeAds.Optional.sgmodule](./modules/YouTubeAds.Optional.sgmodule)**：仅精确拦截 `youtube.com`、`youtubei.googleapis.com` 等接口层广告路径，**不对 `*.googlevideo.com` 视频流启用 MITM**，避免全量视频解密带来的高发热、高耗电与 OOM。
+- **[XAds.Optional.sgmodule](./modules/XAds.Optional.sgmodule)**：基于 [x-ads-clean.js](./modules/x-ads-clean.js) 裁剪 X/Twitter GraphQL 时间线中的推广条目；仅检查结构字段与非空 `promoted*` 元数据，跳过用户资料与子列表避免误删正常推文和会话流，且无广告时不重写响应体。
 
-> 启用可选去广告模块（YouTube / X）需要在 Shadowrocket 中安装并信任 CA 证书；HTTPS 解密会增加耗电，如遇续航或 App 兼容性问题建议关闭模块。`WoldRelayHost` 模块仅包含 `[Host]` 映射，无需 MITM 与证书。
+> 仅 YouTube / X 去广告模块需要安装并信任 Shadowrocket CA 证书（会增加耗电）；`WoldRelayHost` 模块仅含 `[Host]` 映射，无需 MITM。
 
-## 注意事项
+## 推荐 iPhone 客户端配套设置（省电与防断流）
 
-- 地区分组通过大小写不敏感正则自动匹配，支持 `HK01`/`HK_01`/`US01`/`GB01` 等常见命名，并排除节点名任意位置出现的流量/到期/公告/官网等提示信息
-- `🚀 节点选择` 直接支持 `PROXY`（跟随 Home 页当前节点）；切到某地区组时，在该组被使用时按 4 小时周期测速并选择最低延迟节点
-- `🤖 AI 服务` 默认跟随 `🚀 节点选择`，支持美国/台湾/新加坡/日本/英国/澳大利亚/其他地区切换（不包含香港节点）
-- 默认已关闭 IPv6（`ipv6 = false`）以提升 5G 蜂窝稳定性并降低功耗；如确有纯 IPv6 访问或 IPv6 节点需求，可改回 `ipv6 = true`
+| 设置位置 | 推荐值 | 原因 |
+|---------|--------|------|
+| Shadowrocket → 订阅编辑页 → `TCP Fast Open` | **Off** | 避免移动 5G / 防火墙丢弃带数据 SYN 包引发 1~3 秒超时卡顿或半开僵死 |
+| Shadowrocket → 设置 → 按需求连接 → `Always On` | **Off**（按需） | 降低 Wi-Fi ↔ 5G 切换瞬间 iOS `nehelper` 隧道假死概率与弱网重连耗电 |
+| Shadowrocket → 设置 → 按需求连接 → `睡眠时断开` | **Off** | 避免锁屏反复断连重连 |
+| Shadowrocket → 数据 → 代理日志 | **Off**（平时） | 日志会实时写入 SQLite + FTS3 全文倒排索引，重度联网时非常耗电；仅排查故障时临时开启 |
+| iOS 设置 → 通用 → 后台 App 刷新 → Shadowrocket | **Off** | VPN 隧道在独立系统扩展进程中运行，关闭主 App 后台刷新不影响常驻且更省电 |
+| iOS 设置 → 蜂窝网络 → 语音与数据 | **自动 5G** | 减少弱 5G 信号下的基带射频耗电 |
+| 代理节点协议选择 | **Trojan / VLESS-TCP / Shadowsocks** | 相比 `Hysteria2 / TUIC` 等高频 UDP 协议，TCP 协议在移动 5G 下更不易触发 UDP QoS 断流且待机更省电 |
 
-## 省电取舍
+> **极致省电方案（可将 Shadowrocket 耗电压至 1%~3%）**：使用 iOS 自带 **快捷指令 → 自动化 → App**，设置为“打开指定海外 App 时自动开启 Shadowrocket、关闭时自动断开”。平时刷国内 App 与待机 0% VPN 耗电。
 
-- 规则体量：移除 `AdvertisingLite`（3.8 万条）与 `Global_Domain`（3.5 万条）后，总规则数由 80,596 条降至约 7,200 条（降幅约 91%），线性 `DOMAIN-KEYWORD` 由 253 条降至 30 条，极大降低 iOS NetworkExtension 内存占用，避免 Jetsam OOM 静默重启循环与 App 后台 `REJECT` 重试风暴。
-- DNS：`dns-direct-system = true` 让直连域名直接走系统 DNS，避免高频国内 App 和后台心跳反复发起双路 DoH TLS 查询以降低待机功耗；仅需本地解析做 `GEOIP` 判定等场景使用 `dns-server` 的两个 DoH 上游，`fallback-dns-server = system` 兜底。
-- 地区测速组在流量命中该组后按 4 小时周期重测；选择首页 `PROXY` 不会触发这些地区 `url-test` 组。
-- ApplePush 按 APNs 域名和 TCP 5223 端口分流；上游 `Apple.list` 本身包含 `IP-CIDR,17.0.0.0/8,no-resolve`，在 ` Apple服务` 默认 `DIRECT` 时该网段纯 IP 连接仍默认直连，且用户可通过切换 ` Apple服务` 组来统一控制。
-- 关闭 iOS 设置 → 通用 → 后台 App 刷新中的 Shadowrocket 本体开关，并优先选择 `Shadowsocks / Trojan / VLESS-TCP` 等低开销协议节点（相比 `Hysteria2 / TUIC` 等高频 UDP 协议在 5G 下更省电）。
+## 常见问题排查与维护手册
+
+### 1. 国外网站突然全断、国内 App 正常（断流定位法）
+遇到断流时**先不要开关飞行模式**，按以下 2 步 10 秒定位根因：
+1. **点首页「连通性测试」并尝试切换另一个不同订阅的节点**：
+   - 若换另一个订阅立刻通 → 说明是**原订阅的入口服务器与当前运营商链路故障/被限流**（例如 `wold` 没开 `WoldRelayHost` 模块导致裸连海外备胎 IP）。
+   - 若所有不同订阅的节点全超时 → 检查是否开启了 `Always On` / `IPv6` / `TFO`，或 iOS 弱网切换导致本地网络栈异常。
+2. **`WoldRelayHost` 模块维护**：如果未来 `wold` 机场更换了国内中转域名导致节点无法连接，先在 Shadowrocket 模块页临时关闭 `Wold Domestic Relay` 验证，再对照机场最新下发的 `WestData.conf` `[Host]` 区块更新 [WoldRelayHost.Optional.sgmodule](./modules/WoldRelayHost.Optional.sgmodule) 中的 3 行映射即可。
+
+### 2. Telegram / X 通知推送收不到（APNs 区域性限制说明）
+- **常见现象**：在大陆直连网络下，同一台 iPhone 上第三方电报客户端（如 Nagram、Swiftgram）能正常收推送，而官方 Telegram 和 X 经常收不到推送——社区大量实测高度指向苹果 APNs 服务端按「大陆出口 IP + 特定官方 App Bundle ID」的区域性限制。
+- **两种取舍方案**：
+  - **省电稳定优先（当前默认）**：保持 Shadowrocket → 设置 → 隧道里的「包含所有网络」与「包含 APNs」为**关闭**，` Apple推送` 保持 `DIRECT`。电报改用 Nagram 等第三方客户端即可稳定直连收推送，不影响个人热点与续航。
+  - **刚需官方 Telegram / X 推送**：在 Shadowrocket → **设置 → 隧道**开启「包含所有网络」与「包含 APNs」（若显示「排除 APNs」则关闭排除），把策略组 **` Apple推送`** 切到 `🚀 节点选择`，然后**开关一次飞行模式**重建 `apsd` 长连接。*代价：后台耗电增加、开个人热点可能异常、全机通知强依赖代理节点稳定性。*
+
+### 3. 第三方 App 报 `Protocol unavailable` 或连接超时（如 LinuxDo 客户端）
+- 部分 App 内置了独立 `Encrypted DNS (DoH)`（例如默认指向 `223.5.5.5`）。阿里 DNS 对 `linux.do` 等站点会返回 DNS 污染假 IP，且 App 内置 DoH 会绕过 Shadowrocket 的域名分流引发 TUN 冲突。
+- **解决**：开启 Shadowrocket 使用时，在对应 App 的网络设置中**关闭内置 DoH**（改回使用系统 DNS），统一交给 Shadowrocket 代理。
+
+### 4. 日常维护约定
+- **新增高频国内直连域名**：加入 [Shadowrocket.conf](./Shadowrocket.conf) 第 4 优先级的显式直连例外区块（避免落入 `GEOIP,CN` 重复查询）。
+- **新增高频海外直通域名**：加入 [Shadowrocket.conf](./Shadowrocket.conf) 底部的 `🌍 海外网站` 列表（避免落入 `FINAL` 前多做一次本地 DoH + GEOIP 查询）。
+- **新增非 Google AI 服务域名**：维护在 [AI.list](./AI.list) 中，避免放入通用第三方 SaaS 域名（如 `livekit.cloud`、`intercom.io`、`statsig.com`）与硬编码单机 IP。
+- **敏感文件切勿入库**：排查时导出的 Shadowrocket 代理日志（`*.db`、`*.db-wal`、`*.db-shm`）及含密码/订阅 Token 的原始机场配置文件（`*.yaml`、`WestData.conf`）用完务必立即删除，切勿提交到公开仓库。
 
 ## License
 
