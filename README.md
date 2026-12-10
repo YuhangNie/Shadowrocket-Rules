@@ -34,13 +34,14 @@
 | 🚀 节点选择 | 手动选择 | `PROXY` | Home 页主策略，可跟随当前节点，也可切到各地区自动测速组或直连 |
 | 🇭🇰 香港节点 | 自动测速 | 最低延迟节点 | 大小写不敏感匹配香港节点（兼容 `HK01`/`HK_01`，排除任意位置的流量/到期/公告信息节点）；命中后每 4 小时测速 |
 | 🇹🇼 台湾节点 | 自动测速 | 最低延迟节点 | 自动匹配台湾节点（含 `🇨🇳 Taiwan` 类命名）；命中后每 4 小时测速 |
-| 🇯🇵 日本节点 | 自动测速 | 最低延迟节点 | 自动匹配日本节点；命中后每 4 小时测速 |
+| 🇯🇵 日本节点 | 自动测速 | 最低延迟节点 | 自动匹配日本节点（含 `深日/沪日/京日` 专线简称）；命中后每 4 小时测速 |
 | 🇸🇬 新加坡节点 | 自动测速 | 最低延迟节点 | 自动匹配新加坡节点；命中后每 4 小时测速 |
 | 🇬🇧 英国节点 | 自动测速 | 最低延迟节点 | 自动匹配英国节点（含 `UK`/`GB`/`GBR`，并避开 `100GB` 类流量数字）；命中后每 4 小时测速 |
 | 🇦🇺 澳大利亚节点 | 自动测速 | 最低延迟节点 | 自动匹配澳大利亚节点；命中后每 4 小时测速 |
-| 🇺🇸 美国节点 | 自动测速 | 最低延迟节点 | 自动匹配美国节点；命中后每 4 小时测速 |
+| 🇺🇸 美国节点 | 自动测速 | 最低延迟节点 | 自动匹配美国节点（含 `深美/沪美/京美` 专线简称）；命中后每 4 小时测速 |
 | 🌐 其他节点 | 自动测速 | 最低延迟节点 | 匹配不属于以上地区且非信息提示的节点；命中后每 4 小时测速 |
 | 🤖 AI 服务 | 手动选择 | 🚀 节点选择 | ChatGPT、Claude、Copilot、Cursor、Grok、OpenRouter、Perplexity、Poe、Mistral、Cohere、Meta AI、Midjourney 等（支持非香港地区切换） |
+| 💰 金融交易 | 手动选择 | 🚀 节点选择 | OKX、Bybit、CoinGlass、CoinAnk 等交易所与行情独立分组，便于固定台湾/日本/香港节点避开美/新风控 |
 | 📹 油管视频 | 手动选择 | 🚀 节点选择 | YouTube 主业务分流（支持全部地区组），不含视频流去广告 |
 | 🔍 谷歌服务 | 手动选择 | 🚀 节点选择 | Google 搜索、Play、Gemini、AI Studio、NotebookLM、Antigravity 等（支持全部地区组） |
 | Ⓜ️ 微软服务 | 手动选择 | 🚀 节点选择 | Microsoft 海外服务（国内 `.cn`、世纪互联 `21v*` 与 `cn.bing.com` 已前置直连） |
@@ -49,8 +50,8 @@
 | 📲 电报消息 | 手动选择 | 🚀 节点选择 | Telegram 分流（支持单独切换新加坡/香港等地区组） |
 | 🐱 代码托管 | 手动选择 | 🚀 节点选择 | GitHub、GitLab、Atlassian（支持全部地区组） |
 | 🏠 私有网络 | 手动选择 | `DIRECT` | 局域网和私有地址直连 |
-| 🔒 国内服务 | 手动选择 | `DIRECT` | 国内站点、国内 AI 与 `GEOIP CN` 默认直连 |
-| 🌍 海外网站 | 手动选择 | 🚀 节点选择 | 高频海外主站直通列表（X、Linux.do、OKX、Reddit、Discord、Wikipedia、Instagram 等） |
+| 🔒 国内服务 | 手动选择 | `DIRECT` | 国内站点、国内 AI、ZA Bank（实测直连可防代理风控）与 `GEOIP CN` 默认直连 |
+| 🌍 海外网站 | 手动选择 | 🚀 节点选择 | 高频海外主站直通列表（X、Linux.do、Yahoo Finance、Termius、Reddit、Discord、Wikipedia、Instagram 等） |
 | 🐟 漏网之鱼 | 手动选择 | 🚀 节点选择 | 未命中任何规则时的兜底策略 |
 
 ## 分流规则
@@ -62,21 +63,22 @@
 | 1 | 🏠 本地域名 / 反向 DNS（`localhost`、`.local`、`*.arpa`） | DIRECT |
 | 2 | 🏠 局域网规则集（`Lan.list`） | DIRECT |
 | 3 |  Apple推送（TCP 5223） | DIRECT |
-| 4 | 🔒 显式直连例外（豆包、DeepSeek、`xet.tech`、汽水音乐/字节系 `qishui.com`/`ndcpp.com`/`byteeffecttos.com`、微信 HTTP DNS IP） | DIRECT |
+| 4 | 🔒 显式直连例外（豆包、DeepSeek、`xet.tech`、汽水/字节系、飞书 `larkoffice.com`、律动、金十数据、ZA Bank、微信 HTTP DNS IP） | DIRECT |
 | 5 |  Apple推送域名（`push.apple.com`） | DIRECT |
 | 6 |  Apple服务（`Apple` + `Apple_Domain`） | DIRECT |
 | 7 | 🤖 AI 服务（自维护 `AI.list`） | 节点选择 |
-| 8 | 📹 油管视频（`YouTube.list`） | 节点选择 |
-| 9 | 🔒 Google 中国区可直连资源（`gstatic.cn`、`googleapis.cn`、`gvt1/2-cn.com`、`recaptcha-cn.net`） | DIRECT |
-| 10 | 🔍 谷歌服务（上游 `Google.list` + 内联 `antigravity-unleash.goog`） | 节点选择 |
-| 11 | 📲 电报消息（`Telegram.list`） | 节点选择 |
-| 12 | 🐱 代码托管（`GitHub`、`GitLab`、`Atlassian`） | 节点选择 |
-| 13 | 🔒 中国大陆 `.cn`、世纪互联（`21v*`）与 `cn.bing.com` | DIRECT |
-| 14 | Ⓜ️ 微软服务（`Microsoft.list`） | 节点选择 |
-| 15 | 🔒 国内服务（`China` + `China_Domain`） | DIRECT |
-| 16 | 🌍 高频海外网站直通列表（37 条核心域名：X、Linux.do/`ldstatic.com`、OKX、Reddit、Discord、Wikipedia、Instagram 等） | 节点选择 |
-| 17 | `GEOIP,CN` | DIRECT |
-| 18 | 🐟 漏网之鱼（`FINAL` 兜底） | 节点选择 |
+| 8 | 💰 金融交易（OKX、Bybit、CoinGlass、CoinAnk） | 节点选择 |
+| 9 | 📹 油管视频（`YouTube.list`） | 节点选择 |
+| 10 | 🔒 Google 中国区实测可直连资源（`gstatic.cn`、`gvt1/2-cn.com`、`recaptcha-cn.net`） | DIRECT |
+| 11 | 🔍 谷歌服务（上游 `Google.list` + 内联 `antigravity-unleash.goog`） | 节点选择 |
+| 12 | 📲 电报消息（`Telegram.list`） | 节点选择 |
+| 13 | 🐱 代码托管（`GitHub`、`GitLab`、`Atlassian`） | 节点选择 |
+| 14 | 🔒 中国大陆 `.cn`、世纪互联（`21v*`）与 `cn.bing.com` | DIRECT |
+| 15 | Ⓜ️ 微软服务（`Microsoft.list`） | 节点选择 |
+| 16 | 🔒 国内服务（`China` + `China_Domain`） | DIRECT |
+| 17 | 🌍 高频海外网站直通列表（36 条核心域名：X、Linux.do/`ldstatic.com`、Yahoo Finance、Termius、Reddit、Discord 等） | 节点选择 |
+| 18 | `GEOIP,CN` | DIRECT |
+| 19 | 🐟 漏网之鱼（`FINAL` 兜底） | 节点选择 |
 
 ## 规则集来源
 
