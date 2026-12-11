@@ -23,7 +23,7 @@ const STRUCTURE_STRING_KEYS = [
 
 const PROMOTED_VALUE_RE = /(^|[-_])(promoted|sponsored|adslot|ad_slot)([-_]|$)|promoted(tweet|trend|content|metadata|entry)/i;
 
-const SKIP_SUBTREES = new Set([
+const NON_TIMELINE_SUBTREES = new Set([
   "user_results",
   "users",
   "entities",
@@ -32,6 +32,10 @@ const SKIP_SUBTREES = new Set([
   "quoted_status_result",
   "quoted_status",
   "retweeted_status_result",
+]);
+
+const SKIP_SUBTREES = new Set([
+  ...NON_TIMELINE_SUBTREES,
   "entries",
   "items",
   "moduleItems",
@@ -93,10 +97,7 @@ function prune(node, parentKey, state) {
         state.modified = true;
         continue;
       }
-      const cleaned = prune(item, parentKey, state);
-      if (cleaned !== null) {
-        out.push(cleaned);
-      }
+      out.push(prune(item, parentKey, state));
     }
     return out;
   }
@@ -105,15 +106,15 @@ function prune(node, parentKey, state) {
 
   const out = {};
   for (const [key, value] of Object.entries(node)) {
+    if (NON_TIMELINE_SUBTREES.has(key)) {
+      out[key] = value;
+      continue;
+    }
     if (OBJECT_CONTAINERS.has(key) && containsPromoted(value, 0)) {
       state.modified = true;
       continue;
     }
-
-    const cleaned = prune(value, key, state);
-    if (cleaned !== null) {
-      out[key] = cleaned;
-    }
+    out[key] = prune(value, key, state);
   }
   return out;
 }

@@ -41,7 +41,7 @@
 | 🇺🇸 美国节点 | 自动测速 | 最低延迟节点 | 自动匹配美国节点（含 `深美/沪美/京美` 专线简称）；命中后每 8 小时测速 |
 | 🌐 其他节点 | 自动测速 | 最低延迟节点 | 匹配不属于以上地区且非信息提示的节点；命中后每 8 小时测速 |
 | 🤖 AI 服务 | 手动选择 | 🚀 节点选择 | ChatGPT、Claude、Copilot、Cursor、Grok、OpenRouter、Perplexity、Poe、Mistral、Cohere、Meta AI、Midjourney 等（支持非香港地区切换） |
-| 💰 金融交易 | 手动选择 | 🇯🇵 日本节点 | OKX、Bybit、Binance、Polymarket、TradingView、CoinGlass、CoinAnk 独立分组，默认优先日本节点，避开台湾、美国与新加坡风控/地理封锁 |
+| 💰 金融交易 | 手动选择 | 🇹🇼 台湾节点 | OKX、Bybit、Binance、Polymarket、TradingView、CoinGlass、CoinAnk 独立分组（首项台湾、次项日本；注：`select` 不会自动切换故障节点，且 Polymarket 官方当前将日本列为仅平仓地区，平台可用性以各平台地区政策为准） |
 | 📹 油管视频 | 手动选择 | 🚀 节点选择 | YouTube 主业务分流（支持全部地区组），不含视频流去广告 |
 | 🔍 谷歌服务 | 手动选择 | 🚀 节点选择 | Google 搜索、Play、Gemini、AI Studio、NotebookLM、Antigravity 等（支持全部地区组） |
 | Ⓜ️ 微软服务 | 手动选择 | 🚀 节点选择 | Microsoft 海外服务（国内 `.cn`、世纪互联 `21v*` 与 `cn.bing.com` 已前置直连） |
@@ -62,12 +62,12 @@
 |--------|------|----------|
 | 1 | 🏠 本地域名 / 反向 DNS（`localhost`、`.local`、`*.arpa`） | DIRECT |
 | 2 | 🏠 局域网规则集（`Lan.list`） | DIRECT |
-| 3 |  Apple推送（TCP 5223） | DIRECT |
-| 4 | 🔒 国内高频热路径快车道 + 显式直连例外（微信/QQ、抖音/红果/飞书、淘宝/支付宝、拼多多、B 站、京东、美团、小红书、知乎、网易云、豆包、DeepSeek、律动、金十数据、ZA Bank、微信 HTTP DNS IP） | DIRECT |
+| 3 |  Apple推送（Apple `17.0.0.0/8` TCP 5223） | DIRECT |
+| 4 | 🔒 国内高频热路径快车道 + 显式直连例外（微信/QQ、抖音/红果/字节 CDN/飞书、淘宝/支付宝、拼多多、B 站、京东、美团、小红书、知乎、网易云、豆包、DeepSeek、律动、金十数据、ZA Bank、微信 HTTP DNS IP） | DIRECT |
 | 5 |  Apple推送域名（`push.apple.com`） | DIRECT |
 | 6 |  Apple服务核心域名（`Apple_Domain.list`，1,559 条纯域名） | DIRECT |
 | 7 | 🤖 AI 服务（自维护 `AI.list`） | 节点选择 |
-| 8 | 💰 金融交易（OKX、Bybit、Binance、Polymarket、TradingView、CoinGlass、CoinAnk） | 日本节点 |
+| 8 | 💰 金融交易（OKX、Bybit、Binance、Polymarket、TradingView、CoinGlass、CoinAnk） | 台湾节点 |
 | 9 | 🌍 高频海外网站直通列表（42 条零冲突核心及多域名：X、Linux.do/`ldstatic.com`、Yahoo Finance、Termius、Reddit、Discord、PayPal、Cloudflare 等） | 节点选择 |
 | 10 | 📹 油管视频（`YouTube.list`） | 节点选择 |
 | 11 | 🔒 Google 中国区实测可直连资源（`gstatic.cn`、`gvt1/2-cn.com`、`recaptcha-cn.net`） | DIRECT |
@@ -87,9 +87,9 @@
 
 ## 核心设计特点
 
-- **极简轻量与热路径短路**：总规则数由 80,596 条精简至约 7,310 条（降幅 91%），并在规则顶部前置 42 条零冲突国内高频域名快车道、将 `Apple_Domain` 与 42 条高频海外域名置于关键词规则集之前、将纯关键词/UA 的 `Apple.list` 下沉至 `China_Domain` 之后，使日常 90%+ 流量（国内热路径、Apple、X、AI、金融）几乎 0 线性扫描直达，日均加权引擎匹配操作压至 ~13.8 次。
-- **单路加密 DoH 与局域网兼容**：`dns-direct-system = true` 让直连域名直接走系统 DNS（复用 iOS 缓存、更省电、国内 CDN 调度准确）；需要本地解析判断 `GEOIP` 时走单路 DNSPod DoH（`https://doh.pub/dns-query`，相比双路 DoH 并发请求与 TLS 唤醒减半，且避开 AliDNS 污染），`fallback-dns-server = system` 兜底；为公共 Wi-Fi 认证（`captive.apple.com`、`msftconnecttest.com`、`msftncsi.com`）、NTP 校时（`time.apple.com`、`*.ntp.org`）及微信资源返回真实 IP。
-- **DNS 劫持与 QUIC 控制**：劫持常见公共 DNS 的 53 端口查询防止绕过规则；`block-quic = all-proxy` 仅对代理侧屏蔽 UDP/443，不影响国内直连 QUIC。
+- **极简轻量与热路径短路**：总规则数由 80,596 条精简至约 7,315 条（文本体积降低约 88%），并在规则顶部前置 45 条零冲突国内高频域名快车道、将 `Apple_Domain` 与 42 条高频海外域名置于关键词规则集之前、将纯关键词/UA 的 `Apple.list` 下沉至 `China_Domain` 之后，大幅减少规则匹配阶段的 CPU 开销与加载内存；注意在 iOS VPN Tunnel 模式下，`DIRECT` 流量仍会经过虚拟网卡转发，实际整机续航需在真机相同网络/负载下对比整机掉电评估。
+- **单路加密 DoH 与局域网兼容**：`dns-direct-system = true` 让命中直连规则的域名直接走系统 DNS；需要本地解析判断 `GEOIP,CN` 时走单路 DNSPod DoH（`https://doh.pub/dns-query`，减少双路并发查询），主端不可用时自动回退 `fallback-dns-server = system`（注：国内 DoH 不能保证完全无污染，也不代表射频唤醒必然减半）；为公共 Wi-Fi 认证（`captive.apple.com`、`msftconnecttest.com`、`msftncsi.com`）、NTP 校时（`time.apple.com`、`*.ntp.org`）及微信资源返回真实 IP。
+- **DNS 劫持与 QUIC 控制**：劫持常见公共 DNS 的 53 端口查询（注意 App 内置加密 DoH 不会被 53 端口劫持规则截获）；`block-quic = all-proxy` 仅对代理侧屏蔽 UDP/443，不影响国内直连 QUIC。
 - **默认关闭 IPv6（`ipv6 = false`）**：消除中国移动等 5G 双栈网络下的 AAAA 双倍查询、冗余发包与切基站代理断流（若有纯 IPv6 节点或自建 IPv6 需求再改回 `true`）。
 - **默认无广告拦截与 MITM**：减少后台重试耗电与证书兼容问题，需要时通过可选模块按需启用。
 
@@ -119,7 +119,7 @@
 | iOS 设置 → 蜂窝网络 → 语音与数据 | **自动 5G** | 减少弱 5G 信号下的基带射频耗电 |
 | 代理节点协议选择 | **Trojan / VLESS-TCP / Shadowsocks** | 相比 `Hysteria2 / TUIC` 等高频 UDP 协议，TCP 协议在移动 5G 下更不易触发 UDP QoS 断流且待机更省电 |
 
-> **极致省电方案（可将 Shadowrocket 耗电压至 1%~3%）**：使用 iOS 自带 **快捷指令 → 自动化 → App**，设置为“打开指定海外 App 时自动开启 Shadowrocket、关闭时自动断开”。平时刷国内 App 与待机 0% VPN 耗电。
+> **大流量场景自动断连方案**：如果实测确认长时间刷抖音/红果等国内高清视频时 VPN 隧道转发带来明显额外掉电，可用 iOS 自带 **快捷指令 → 自动化 → App** 按需切换（注意测试切换瞬间对其他后台 App 连接与通知的影响）。
 
 ## 常见问题排查与维护手册
 
@@ -130,8 +130,8 @@
    - 若所有不同订阅的节点全超时 → 检查是否开启了 `Always On` / `IPv6` / `TFO`，或 iOS 弱网切换导致本地网络栈异常。
 2. **`WoldRelayHost` 模块维护**：如果未来 `wold` 机场更换了国内中转域名导致节点无法连接，先在 Shadowrocket 模块页临时关闭 `Wold Domestic Relay` 验证，再对照机场最新下发的 `WestData.conf` `[Host]` 区块更新 [WoldRelayHost.Optional.sgmodule](./modules/WoldRelayHost.Optional.sgmodule) 中的 3 行映射即可。
 
-### 2. Telegram / X 通知推送收不到（APNs 区域性限制说明）
-- **常见现象**：在大陆直连网络下，同一台 iPhone 上第三方电报客户端（如 Nagram、Swiftgram）能正常收推送，而官方 Telegram 和 X 经常收不到推送——社区大量实测高度指向苹果 APNs 服务端按「大陆出口 IP + 特定官方 App Bundle ID」的区域性限制。
+### 2. Telegram / X 通知推送收不到（APNs 排查说明）
+- **排查顺序**：在大陆直连网络下，同一台 iPhone 上有时会出现第三方电报客户端（如 Nagram）能收推送而官方 Telegram / X 收不到的现象。先排查 iOS 通知权限、专注模式（Focus），并在同一网络下对照开启/关闭隧道的推送表现（Apple 官方文档仅说明 APNs 端口 5223 / 443 机制，无法证实特定官方 App 是否被服务端按区域限制）。
 - **两种取舍方案**：
   - **省电稳定优先（当前默认）**：保持 Shadowrocket → 设置 → 隧道里的「包含所有网络」与「包含 APNs」为**关闭**，` Apple推送` 保持 `DIRECT`。电报改用 Nagram 等第三方客户端即可稳定直连收推送，不影响个人热点与续航。
   - **刚需官方 Telegram / X 推送**：在 Shadowrocket → **设置 → 隧道**开启「包含所有网络」与「包含 APNs」（若显示「排除 APNs」则关闭排除），把策略组 **` Apple推送`** 切到 `🚀 节点选择`，然后**开关一次飞行模式**重建 `apsd` 长连接。*代价：后台耗电增加、开个人热点可能异常、全机通知强依赖代理节点稳定性。*
