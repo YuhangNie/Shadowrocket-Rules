@@ -48,32 +48,32 @@
 |  Apple服务 | 手动选择 | `DIRECT` | App Store、iCloud、系统服务等默认直连 |
 |  Apple推送 | 手动选择 | `DIRECT` | APNs 推送域名（`push.apple.com`）与 TCP 5223 独立分组，必要时可切到代理 |
 | 📲 电报消息 | 手动选择 | 🚀 节点选择 | Telegram 分流（支持单独切换新加坡/香港等地区组） |
-| 🐱 代码托管 | 手动选择 | 🚀 节点选择 | GitHub、GitLab、Atlassian（支持全部地区组） |
+| 🐱 代码托管 | 手动选择 | 🚀 节点选择 | GitHub 代码托管与开发资源（支持全部地区组） |
 | 🏠 私有网络 | 手动选择 | `DIRECT` | 局域网和私有地址直连 |
 | 🔒 国内服务 | 手动选择 | `DIRECT` | 国内站点、国内 AI、ZA Bank（实测直连可防代理风控）与 `GEOIP CN` 默认直连 |
-| 🌍 海外网站 | 手动选择 | 🚀 节点选择 | 高频海外主站与多域名直通列表（X、Linux.do、Yahoo Finance、Termius、Reddit、Discord、PayPal、Cloudflare、Wikipedia、Instagram 等） |
+| 🌍 海外网站 | 手动选择 | 🚀 节点选择 | 高频海外主站与多域名直通列表（X、Linux.do、Yahoo Finance、Termius、Reddit、PayPal、Wikipedia、Cloudflare 等） |
 | 🐟 漏网之鱼 | 手动选择 | 🚀 节点选择 | 未命中任何规则时的兜底策略 |
 
 ## 分流规则
 
-规则从上到下匹配，命中后停止。主配置移除了 3.8 万条 `AdvertisingLite`（避免不开 MITM 收益低却引发 App 后台 `REJECT` 重试耗电）以及 3.5 万条 `Global_Domain`（改用精简高频海外直通列表 + `GEOIP CN` / `FINAL` 兜底），同时在顶部前置了 42 条零冲突**国内高频热路径快车道**并将 `Apple_Domain` / `China_Domain` 置于对应规则集之前，总规则量约 **7,300 条（~140 KB，仅 11 个远程规则集）**，将日常手机流量的平均关键词/UA 扫描次数降低 **87%+**。
+规则从上到下匹配，命中后停止。主配置移除了 3.8 万条 `AdvertisingLite`（避免不开 MITM 收益低却引发 App 后台 `REJECT` 重试）以及 3.5 万条 `Global_Domain`（改用精简高频海外直通列表 + `GEOIP CN` / `FINAL` 兜底），同时在顶部前置了 45 条零冲突**国内高频热路径快车道**并将 `Apple_Domain` / 高频海外直通域置于关键词规则集之前，总规则量约 **7,280 条（~140 KB，仅 11 个远程规则集）**，在模型回放中大幅减少了高频流量的关键词/UA 扫描与规则加载体积。
 
 | 优先级 | 服务 | 默认策略 |
 |--------|------|----------|
 | 1 | 🏠 本地域名 / 反向 DNS（`localhost`、`.local`、`*.arpa`） | DIRECT |
 | 2 | 🏠 局域网规则集（`Lan.list`） | DIRECT |
 | 3 |  Apple推送（Apple `17.0.0.0/8` TCP 5223） | DIRECT |
-| 4 | 🔒 国内高频热路径快车道 + 显式直连例外（微信/QQ、抖音/红果/字节 CDN/飞书、淘宝/支付宝、拼多多、B 站、京东、美团、小红书、知乎、网易云、豆包、DeepSeek、律动、金十数据、ZA Bank、微信 HTTP DNS IP） | DIRECT |
+| 4 | 🔒 国内高频热路径快车道 + 显式直连例外（微信/QQ、抖音/红果/字节 CDN/飞书、淘宝/支付宝、拼多多、B 站、京东、美团、小红书、知乎、网易云、DeepSeek、律动、金十数据、ZA Bank、微信 HTTP DNS IP） | DIRECT |
 | 5 |  Apple推送域名（`push.apple.com`） | DIRECT |
 | 6 |  Apple服务核心域名（`Apple_Domain.list`，1,559 条纯域名） | DIRECT |
 | 7 | 🤖 AI 服务（自维护 `AI.list`） | 节点选择 |
 | 8 | 💰 金融交易（OKX、Bybit、Binance、Polymarket、TradingView、CoinGlass、CoinAnk） | 台湾节点 |
-| 9 | 🌍 高频海外网站直通列表（42 条零冲突核心及多域名：X、Linux.do/`ldstatic.com`、Yahoo Finance、Termius、Reddit、Discord、PayPal、Cloudflare 等） | 节点选择 |
+| 9 | 🌍 高频海外网站直通列表（21 条零冲突核心及多域名：X、Linux.do/`ldstatic.com`、Yahoo Finance、Termius、Reddit、PayPal、Wikipedia、Cloudflare） | 节点选择 |
 | 10 | 📹 油管视频（`YouTube.list`） | 节点选择 |
 | 11 | 🔒 Google 中国区实测可直连资源（`gstatic.cn`、`gvt1/2-cn.com`、`recaptcha-cn.net`） | DIRECT |
 | 12 | 🔍 谷歌服务（上游 `Google.list` + 内联 `antigravity-unleash.goog`） | 节点选择 |
 | 13 | 📲 电报消息（`Telegram.list`） | 节点选择 |
-| 14 | 🐱 代码托管（`GitHub.list` + 内联 `GitLab`/`Atlassian`） | 节点选择 |
+| 14 | 🐱 代码托管（`GitHub.list`） | 节点选择 |
 | 15 | 🔒 中国大陆 `.cn`、世纪互联（`21v*`）与 `cn.bing.com` | DIRECT |
 | 16 | Ⓜ️ 微软服务（`Microsoft.list`） | 节点选择 |
 | 17 | 🔒 国内服务域名 + 兜底关键词/UA（`China_Domain` → `Apple.list` → `China.list`） | DIRECT |
@@ -82,15 +82,15 @@
 
 ## 规则集来源
 
-- [blackmatrix7/ios_rule_script](https://github.com/blackmatrix7/ios_rule_script) — 上游规则集（`Apple`、`YouTube`、`Google`、`Telegram`、`GitHub`、`Microsoft`、`China`、`Lan`，自动跟随上游更新；`GitLab`/`Atlassian` 共 11 条已内联减少远程拉取）
+- [blackmatrix7/ios_rule_script](https://github.com/blackmatrix7/ios_rule_script) — 上游规则集（`Apple`、`YouTube`、`Google`、`Telegram`、`GitHub`、`Microsoft`、`China`、`Lan`，自动跟随上游更新）
 - 本仓库自维护 [AI.list](./AI.list) — 精简非 Google AI 服务规则（已剔除通用第三方 SaaS 域名和历史单机 IP）
 
 ## 核心设计特点
 
-- **极简轻量与热路径短路**：总规则数由 80,596 条精简至约 7,315 条（文本体积降低约 88%），并在规则顶部前置 45 条零冲突国内高频域名快车道、将 `Apple_Domain` 与 42 条高频海外域名置于关键词规则集之前、将纯关键词/UA 的 `Apple.list` 下沉至 `China_Domain` 之后，大幅减少规则匹配阶段的 CPU 开销与加载内存；注意在 iOS VPN Tunnel 模式下，`DIRECT` 流量仍会经过虚拟网卡转发，实际整机续航需在真机相同网络/负载下对比整机掉电评估。
+- **极简轻量与热路径短路**：总规则数由 80,596 条精简至约 7,280 条（文本体积降低约 88%），并在规则顶部前置 45 条零冲突国内高频域名快车道、将 `Apple_Domain` 与 21 条高频海外域名置于关键词规则集之前、将纯关键词/UA 的 `Apple.list` 下沉至 `China_Domain` 之后，大幅减少规则匹配阶段的 CPU 开销与加载内存；注意在 iOS VPN Tunnel 模式下，`DIRECT` 流量仍会经过虚拟网卡转发，实际整机续航需在真机相同网络/负载下对比整机掉电评估。
 - **单路加密 DoH 与局域网兼容**：`dns-direct-system = true` 让命中直连规则的域名直接走系统 DNS；需要本地解析判断 `GEOIP,CN` 时走单路 DNSPod DoH（`https://doh.pub/dns-query`，减少双路并发查询），主端不可用时自动回退 `fallback-dns-server = system`（注：国内 DoH 不能保证完全无污染，也不代表射频唤醒必然减半）；为公共 Wi-Fi 认证（`captive.apple.com`、`msftconnecttest.com`、`msftncsi.com`）、NTP 校时（`time.apple.com`、`*.ntp.org`）及微信资源返回真实 IP。
 - **DNS 劫持与 QUIC 控制**：劫持常见公共 DNS 的 53 端口查询（注意 App 内置加密 DoH 不会被 53 端口劫持规则截获）；`block-quic = all-proxy` 仅对代理侧屏蔽 UDP/443，不影响国内直连 QUIC。
-- **默认关闭 IPv6（`ipv6 = false`）**：消除中国移动等 5G 双栈网络下的 AAAA 双倍查询、冗余发包与切基站代理断流（若有纯 IPv6 节点或自建 IPv6 需求再改回 `true`）。
+- **默认关闭 IPv6（`ipv6 = false`）**：避免 5G 双栈网络下的 AAAA 查询及部分 IPv6 路径兼容问题（若有纯 IPv6 节点或自建 IPv6 需求再改回 `true`）。
 - **默认无广告拦截与 MITM**：减少后台重试耗电与证书兼容问题，需要时通过可选模块按需启用。
 
 ## 可选模块
