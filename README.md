@@ -62,23 +62,21 @@
 |--------|------|----------|
 | 1 | 🏠 本地域名 / 反向 DNS（`localhost`、`.local`、`*.arpa`） | DIRECT |
 | 2 | 🏠 局域网规则集（`Lan.list`） | DIRECT |
-| 3 |  Apple推送（Apple `17.0.0.0/8` TCP 5223） | DIRECT |
-| 4 | 🔒 国内高频热路径快车道 + 显式直连例外（微信/QQ、抖音/红果/字节 CDN/飞书、淘宝/支付宝、拼多多、B 站、京东、美团、小红书、知乎、网易云、DeepSeek、律动、金十数据、ZA Bank、微信 HTTP DNS IP） | DIRECT |
-| 5 |  Apple推送域名（`push.apple.com`） | DIRECT |
-| 6 |  Apple服务核心域名（`Apple_Domain.list`，1,559 条纯域名） | DIRECT |
-| 7 | 🤖 AI 服务（自维护 `AI.list`） | 节点选择 |
-| 8 | 💰 金融交易（OKX、Bybit、Binance、Polymarket、TradingView、CoinGlass、CoinAnk） | 台湾节点 |
-| 9 | 🌍 高频海外网站直通列表（21 条零冲突核心及多域名：X、Linux.do/`ldstatic.com`、Yahoo Finance、Termius、Reddit、PayPal、Wikipedia、Cloudflare） | 节点选择 |
+| 3 | 🔒 国内高频热路径快车道 + 显式直连例外（54 条纯域名：微信/QQ、抖音/红果/字节 CDN/飞书、淘宝/支付宝、拼多多、B 站、京东、美团、小红书、知乎、网易云、DeepSeek、律动、金十数据、ZA Bank） | DIRECT |
+| 4 |  Apple推送域名（`push.apple.com`）+ Apple核心域名（`Apple_Domain.list`，1,559 条纯域名） | DIRECT |
+| 5 | 💰 金融交易（19 条纯域名：OKX、Bybit、Binance、Polymarket、TradingView、CoinGlass、CoinAnk） | 台湾节点 |
+| 6 | 🌍 高频海外网站直通列表（21 条纯域名：X、Linux.do/`ldstatic.com`、Yahoo Finance、Termius、Reddit、PayPal、Wikipedia、Cloudflare） | 节点选择 |
+| 7 |  Apple推送 IP（Apple `17.0.0.0/8` TCP 5223）与微信 HTTP DNS IP（`119.29.29.98/31`） | DIRECT |
+| 8 | 🤖 AI 服务（自维护 `AI.list`） | 节点选择 |
+| 9 | 📲 电报消息（`Telegram.list`）与 🐱 代码托管（`GitHub.list`） | 节点选择 |
 | 10 | 📹 油管视频（`YouTube.list`） | 节点选择 |
 | 11 | 🔒 Google 中国区实测可直连资源（`gstatic.cn`、`gvt1/2-cn.com`、`recaptcha-cn.net`） | DIRECT |
 | 12 | 🔍 谷歌服务（上游 `Google.list` + 内联 `antigravity-unleash.goog`） | 节点选择 |
-| 13 | 📲 电报消息（`Telegram.list`） | 节点选择 |
-| 14 | 🐱 代码托管（`GitHub.list`） | 节点选择 |
-| 15 | 🔒 中国大陆 `.cn`、世纪互联（`21v*`）与 `cn.bing.com` | DIRECT |
-| 16 | Ⓜ️ 微软服务（`Microsoft.list`） | 节点选择 |
-| 17 | 🔒 国内服务域名 + 兜底关键词/UA（`China_Domain` → `Apple.list` → `China.list`） | DIRECT |
-| 18 | `GEOIP,CN` | DIRECT |
-| 19 | 🐟 漏网之鱼（`FINAL` 兜底） | 节点选择 |
+| 13 | 🔒 中国大陆 `.cn`、世纪互联（`21v*`）与 `cn.bing.com` | DIRECT |
+| 14 | Ⓜ️ 微软服务（`Microsoft.list`） | 节点选择 |
+| 15 | 🔒 国内服务域名 + 兜底关键词/UA（`China_Domain` → `Apple.list` → `China.list`） | DIRECT |
+| 16 | `GEOIP,CN` | DIRECT |
+| 17 | 🐟 漏网之鱼（`FINAL` 兜底） | 节点选择 |
 
 ## 规则集来源
 
