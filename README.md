@@ -94,7 +94,7 @@
 ## 可选模块
 
 - **[WoldRelayHost.Optional.sgmodule](./modules/WoldRelayHost.Optional.sgmodule)**（`wold` / `WestData` 订阅用户推荐）
-  - **作用**：Shadowrocket 通过订阅导入节点时只会读取 `[Proxy]`，会丢失原订阅自带的 `[Host]` 映射，导致全部 63 个节点回退到海外日本备胎 IP（170~250ms，易被广东移动 5G 跨境阻断）。启用该模块后可恢复指向广州/上海国内高速专线入口的 CNAME 映射（无需 MITM 与证书）。
+  - **作用**：Shadowrocket 通过订阅导入节点时只会读取 `[Proxy]`，会丢失原订阅自带的 `[Host]` 映射。启用该模块后可补回这 3 条中转入口 CNAME 映射（无需 MITM 与证书）。注意：近期 DNS 观测显示广州与上海目标域名当前解析到同一 IPv4 地址（北京为另一独立 IPv4），排障断流时建议优先在**不同入口 IP** 的节点或不同订阅间对照，而不是只在同一入口的落地节点间反复切换。
   - Raw 链接：`https://raw.githubusercontent.com/YuhangNie/Shadowrocket-Rules/main/modules/WoldRelayHost.Optional.sgmodule`
   - 扫描二维码一键导入模块：
 
