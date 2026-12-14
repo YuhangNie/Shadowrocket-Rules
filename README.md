@@ -20,7 +20,7 @@
 | 路径 | 作用 |
 |------|------|
 | [Shadowrocket.conf](./Shadowrocket.conf) | 主配置文件（约 7,300 条规则 / ~140 KB，无广告拦截、无 MITM、`ipv6 = false`、`dns-direct-system = true`、单路 DoH） |
-| [AI.list](./AI.list) | 自维护的非 Google AI 服务规则集（ChatGPT、Claude、Copilot、Cursor、Grok、OpenRouter、Perplexity 等） |
+| [AI.list](./AI.list) | 自维护的纯域名 AI 服务规则集（ChatGPT/OpenAI、Google AI/Gemini/Antigravity、Claude、Copilot、Cursor、Grok、OpenRouter、Perplexity 等） |
 | [modules/WoldRelayHost.Optional.sgmodule](./modules/WoldRelayHost.Optional.sgmodule) | 可选模块：补回 `wold` / `WestData` 订阅丢失的国内专线 `[Host]` 映射（无 MITM） |
 | [modules/YouTubeAds.Optional.sgmodule](./modules/YouTubeAds.Optional.sgmodule) | 可选模块：低开销 YouTube 接口层去广告（不解密视频流 `*.googlevideo.com`） |
 | [modules/XAds.Optional.sgmodule](./modules/XAds.Optional.sgmodule) & [modules/x-ads-clean.js](./modules/x-ads-clean.js) | 可选模块：裁剪 X/Twitter GraphQL 时间线响应中的推广条目 |
@@ -40,10 +40,10 @@
 | 🇦🇺 澳大利亚节点 | 自动测速 | 最低延迟节点 | 自动匹配澳大利亚节点；命中后每 8 小时测速 |
 | 🇺🇸 美国节点 | 自动测速 | 最低延迟节点 | 自动匹配美国节点（含 `深美/沪美/京美` 专线简称）；命中后每 8 小时测速 |
 | 🌐 其他节点 | 自动测速 | 最低延迟节点 | 匹配不属于以上地区且非信息提示的节点；命中后每 8 小时测速 |
-| 🤖 AI 服务 | 手动选择 | 🚀 节点选择 | ChatGPT、Claude、Copilot、Cursor、Grok、OpenRouter、Perplexity、Poe、Mistral、Cohere、Meta AI、Midjourney 等（支持非香港地区切换） |
+| 🤖 AI 服务 | 手动选择 | 🚀 节点选择 | ChatGPT/OpenAI、Google AI（Gemini / AI Studio / NotebookLM / `ai.dev` / Antigravity）、Claude、Copilot、Cursor、Grok、OpenRouter、Perplexity 等（支持非香港地区切换） |
 | 💰 金融交易 | 手动选择 | 🇹🇼 台湾节点 | OKX、Bybit、Binance、Polymarket、TradingView、CoinGlass、CoinAnk 独立分组（首项台湾、次项日本；注：`select` 不会自动切换故障节点，且 Polymarket 官方当前将日本列为仅平仓地区，平台可用性以各平台地区政策为准） |
 | 📹 油管视频 | 手动选择 | 🚀 节点选择 | YouTube 主业务分流（支持全部地区组），不含视频流去广告 |
-| 🔍 谷歌服务 | 手动选择 | 🚀 节点选择 | Google 搜索、Play、Gemini、AI Studio、NotebookLM、Antigravity 等（支持全部地区组） |
+| 🔍 谷歌服务 | 手动选择 | 🚀 节点选择 | Google 搜索、Play、Drive、Gmail 等常规谷歌服务（AI 相关域已统一抽至 `🤖 AI 服务`） |
 | Ⓜ️ 微软服务 | 手动选择 | 🚀 节点选择 | Microsoft 海外服务（国内 `.cn`、世纪互联 `21v*` 与 `cn.bing.com` 已前置直连） |
 |  Apple服务 | 手动选择 | `DIRECT` | App Store、iCloud、系统服务等默认直连 |
 |  Apple推送 | 手动选择 | `DIRECT` | APNs 推送域名（`push.apple.com`）与 TCP 5223 独立分组，必要时可切到代理 |
@@ -56,37 +56,36 @@
 
 ## 分流规则
 
-规则从上到下匹配，命中后停止。主配置移除了 3.8 万条 `AdvertisingLite`（避免不开 MITM 收益低却引发 App 后台 `REJECT` 重试）以及 3.5 万条 `Global_Domain`（改用精简高频海外直通列表 + `GEOIP CN` / `FINAL` 兜底），同时在顶部前置了 45 条零冲突**国内高频热路径快车道**并将 `Apple_Domain` / 高频海外直通域置于关键词规则集之前，总规则量约 **7,280 条（~140 KB，仅 11 个远程规则集）**，在模型回放中大幅减少了高频流量的关键词/UA 扫描与规则加载体积。
+规则从上到下匹配，命中后停止。主配置移除了 3.8 万条 `AdvertisingLite`（避免不开 MITM 收益低却引发 App 后台 `REJECT` 重试）以及 3.5 万条 `Global_Domain`（改用精简高频海外直通列表 + `GEOIP CN` / `FINAL` 兜底），同时将局域网有效域名、国内高频热路径、4 个纯苹果主域、纯域名 `AI.list`、金融与高频海外合并为顶部无打断连续哈希块，并将 `Apple_Domain.list` 置于 `Microsoft.list` 之后（避免 `akadns.net` / `crashlytics.com` 遮蔽海外业务），总规则量约 **7,190 条（仅 10 个远程规则集）**。
 
 | 优先级 | 服务 | 默认策略 |
 |--------|------|----------|
-| 1 | 🏠 本地域名 / 反向 DNS（`localhost`、`.local`、`*.arpa`） | DIRECT |
-| 2 | 🏠 局域网规则集（`Lan.list`） | DIRECT |
-| 3 | 🔒 国内高频热路径快车道 + 显式直连例外（54 条纯域名：微信/QQ、抖音/红果/字节 CDN/飞书、淘宝/支付宝、拼多多、B 站、京东、美团、小红书、知乎、网易云、DeepSeek、律动、金十数据、ZA Bank） | DIRECT |
-| 4 |  Apple推送域名（`push.apple.com`）+ Apple核心域名（`Apple_Domain.list`，1,559 条纯域名） | DIRECT |
-| 5 | 💰 金融交易（19 条纯域名：OKX、Bybit、Binance、Polymarket、TradingView、CoinGlass、CoinAnk） | 台湾节点 |
-| 6 | 🌍 高频海外网站直通列表（21 条纯域名：X、Linux.do/`ldstatic.com`、Yahoo Finance、Termius、Reddit、PayPal、Wikipedia、Cloudflare） | 节点选择 |
-| 7 |  Apple推送 IP（Apple `17.0.0.0/8` TCP 5223）与微信 HTTP DNS IP（`119.29.29.98/31`） | DIRECT |
-| 8 | 🤖 AI 服务（自维护 `AI.list`） | 节点选择 |
-| 9 | 📲 电报消息（`Telegram.list`）与 🐱 代码托管（`GitHub.list`） | 节点选择 |
-| 10 | 📹 油管视频（`YouTube.list`） | 节点选择 |
-| 11 | 🔒 Google 中国区实测可直连资源（`gstatic.cn`、`gvt1/2-cn.com`、`recaptcha-cn.net`） | DIRECT |
-| 12 | 🔍 谷歌服务（上游 `Google.list` + 内联 `antigravity-unleash.goog`） | 节点选择 |
-| 13 | 🔒 中国大陆 `.cn`、世纪互联（`21v*`）与 `cn.bing.com` | DIRECT |
-| 14 | Ⓜ️ 微软服务（`Microsoft.list`） | 节点选择 |
-| 15 | 🔒 国内服务域名 + 兜底关键词/UA（`China_Domain` → `Apple.list` → `China.list`） | DIRECT |
-| 16 | `GEOIP,CN` | DIRECT |
-| 17 | 🐟 漏网之鱼（`FINAL` 兜底） | 节点选择 |
+| 1 | 🏠 本地域名、反向 DNS、Tailscale 与路由器域（内联精简自 `Lan.list`） | DIRECT |
+| 2 | 🔒 国内高频热路径快车道 + 显式直连例外（54 条纯域名） | DIRECT |
+| 3 |  Apple推送域名（`push.apple.com`）+ 4 个纯苹果核心域（`apple.com`、`icloud.com`、`mzstatic.com`、`cdn-apple.com`） | DIRECT |
+| 4 | 🤖 AI 服务（纯域名 `AI.list`，含 OpenAI、Google AI、Claude、Copilot、Cursor、Grok 等） | 节点选择 |
+| 5 | 💰 金融交易（22 条纯域名：OKX、Bybit、Binance 含 `binance.vision`、Polymarket、TradingView 含 widget、CoinGlass、CoinAnk） | 台湾节点 |
+| 6 | 🌍 高频海外网站直通列表（21 条纯域名：X、Linux.do、Yahoo Finance、Termius、Reddit、PayPal、Wikipedia、Cloudflare） | 节点选择 |
+| 7 | 🏠 私有 IP 网段、 Apple推送 IP（Apple `17.0.0.0/8` TCP 5223）与微信 HTTP DNS IP（`119.29.29.98/31`） | DIRECT |
+| 8 | 📲 电报消息（`Telegram.list`）与 🐱 代码托管（`GitHub.list`） | 节点选择 |
+| 9 | 📹 油管视频（`YouTube.list`） | 节点选择 |
+| 10 | 🔒 Google 中国区实测可直连资源（`gstatic.cn`、`gvt1/2-cn.com`、`recaptcha-cn.net`） | DIRECT |
+| 11 | 🔍 谷歌服务（上游 `Google.list`） | 节点选择 |
+| 12 | 🔒 中国大陆 `.cn`、世纪互联（`21v*`）、`cn.bing.com` 与 Apple 专属 `*.akadns.net` 保护例外 | DIRECT |
+| 13 | Ⓜ️ 微软服务（`Microsoft.list`） | 节点选择 |
+| 14 |  Apple 其余域名 + 🔒 国内服务域名 + 兜底关键词/UA（`Apple_Domain` → `China_Domain` → `Apple.list` → `China.list`） | DIRECT |
+| 15 | `GEOIP,CN` | DIRECT |
+| 16 | 🐟 漏网之鱼（`FINAL` 兜底） | 节点选择 |
 
 ## 规则集来源
 
-- [blackmatrix7/ios_rule_script](https://github.com/blackmatrix7/ios_rule_script) — 上游规则集（`Apple`、`YouTube`、`Google`、`Telegram`、`GitHub`、`Microsoft`、`China`、`Lan`，自动跟随上游更新）
-- 本仓库自维护 [AI.list](./AI.list) — 精简非 Google AI 服务规则（已剔除通用第三方 SaaS 域名和历史单机 IP）
+- [blackmatrix7/ios_rule_script](https://github.com/blackmatrix7/ios_rule_script) — 上游规则集（`Apple`、`YouTube`、`Google`、`Telegram`、`GitHub`、`Microsoft`、`China`，自动跟随上游更新；`Lan.list` 有效规则已内联减少 1 次远程拉取）
+- 本仓库自维护 [AI.list](./AI.list) — 纯域名 AI 服务规则（含 OpenAI、Google AI、Claude 等，已移除陈旧关键词、通用第三方 SaaS 域名和历史单机 IP）
 
 ## 核心设计特点
 
-- **极简轻量与热路径短路**：总规则数由 80,596 条精简至约 7,280 条（文本体积降低约 88%），并在规则顶部前置 45 条零冲突国内高频域名快车道、将 `Apple_Domain` 与 21 条高频海外域名置于关键词规则集之前、将纯关键词/UA 的 `Apple.list` 下沉至 `China_Domain` 之后，大幅减少规则匹配阶段的 CPU 开销与加载内存；注意在 iOS VPN Tunnel 模式下，`DIRECT` 流量仍会经过虚拟网卡转发，实际整机续航需在真机相同网络/负载下对比整机掉电评估。
-- **单路加密 DoH 与局域网兼容**：`dns-direct-system = true` 让命中直连规则的域名直接走系统 DNS；需要本地解析判断 `GEOIP,CN` 时走单路 DNSPod DoH（`https://doh.pub/dns-query`，减少双路并发查询），主端不可用时自动回退 `fallback-dns-server = system`（注：国内 DoH 不能保证完全无污染，也不代表射频唤醒必然减半）；为公共 Wi-Fi 认证（`captive.apple.com`、`msftconnecttest.com`、`msftncsi.com`）、NTP 校时（`time.apple.com`、`*.ntp.org`）及微信资源返回真实 IP。
+- **极简轻量与零冲突热路径**：总规则数由 80,596 条精简至约 7,190 条（远程规则集仅 10 个），顶部合并为局域网 + 国内热路径 + 苹果核心 + 纯域名 AI + 金融 + 高频海外的无打断纯域名块，并将 `Apple_Domain.list` 后置到 `Microsoft`/`Google` 之后以消除 `akadns.net` / `crashlytics.com` 误劫持；注意在 iOS VPN Tunnel 模式下，`DIRECT` 流量仍会经过虚拟网卡转发，实际整机续航需在真机相同网络/负载下对比整机掉电评估。
+- **单路官方 DoH 与局域网兼容**：`dns-direct-system = true` 让命中直连规则的域名直接走系统 DNS；需要本地解析判断 `GEOIP,CN` 时走 DNSPod 官方推荐的单路 DoH（`https://doh.pub/dns-query`，自带 `1.12.12.12` / `120.53.53.53` 双 Anycast IP 容灾），主端不可用时自动回退 `fallback-dns-server = system`（注：国内 DoH 不能保证完全无污染）；为公共 Wi-Fi 认证（`captive.apple.com`、`msftconnecttest.com`、`msftncsi.com`）、iOS NTP 校时（`time.apple.com`、`time-*.apple.com`、`*.time.apple.com`、`*.ntp.org`）及微信资源返回真实 IP。
 - **DNS 劫持与 QUIC 控制**：劫持常见公共 DNS 的 53 端口查询（注意 App 内置加密 DoH 不会被 53 端口劫持规则截获）；`block-quic = all-proxy` 仅对代理侧屏蔽 UDP/443，不影响国内直连 QUIC。
 - **默认关闭 IPv6（`ipv6 = false`）**：避免 5G 双栈网络下的 AAAA 查询及部分 IPv6 路径兼容问题（若有纯 IPv6 节点或自建 IPv6 需求再改回 `true`）。
 - **默认无广告拦截与 MITM**：减少后台重试耗电与证书兼容问题，需要时通过可选模块按需启用。
@@ -94,7 +93,7 @@
 ## 可选模块
 
 - **[WoldRelayHost.Optional.sgmodule](./modules/WoldRelayHost.Optional.sgmodule)**（`wold` / `WestData` 订阅用户推荐）
-  - **作用**：Shadowrocket 通过订阅导入节点时只会读取 `[Proxy]`，会丢失原订阅自带的 `[Host]` 映射。启用该模块后可补回这 3 条中转入口 CNAME 映射（无需 MITM 与证书）。注意：近期 DNS 观测显示广州与上海目标域名当前解析到同一 IPv4 地址（北京为另一独立 IPv4），排障断流时建议优先在**不同入口 IP** 的节点或不同订阅间对照，而不是只在同一入口的落地节点间反复切换。
+  - **作用**：Shadowrocket 通过订阅导入节点时只会读取 `[Proxy]`，会丢失原订阅自带的 `[Host]` 映射。启用该模块后可补回这 3 条中转入口 CNAME 映射（无需 MITM 与证书）。注意：中转入口 DNS 会随机场调整而变化（例如 2026-12-14 实测北京与上海目标域解析至同一专线 IPv4，而广州目标域当前解析结果与原域名一致），排障断流时建议优先在**不同入口 IP**（或核实机场最新 `[Host]`）与不同订阅间对照，切勿硬编码固定 IP。
   - Raw 链接：`https://raw.githubusercontent.com/YuhangNie/Shadowrocket-Rules/main/modules/WoldRelayHost.Optional.sgmodule`
   - 扫描二维码一键导入模块：
 

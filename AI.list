@@ -1,4 +1,4 @@
-# > ChatGPT
+# > ChatGPT / OpenAI
 DOMAIN-SUFFIX,chat.com
 DOMAIN-SUFFIX,chatgpt.com
 DOMAIN-SUFFIX,oaistatic.com
@@ -16,8 +16,19 @@ DOMAIN,openaiapi-site.azureedge.net
 DOMAIN,openaicom-api-bdcpf8c6d2e9atf6.z01.azurefd.net
 DOMAIN,openaicomproductionae4b.blob.core.windows.net
 DOMAIN,production-openaicom-storage.azureedge.net
-DOMAIN-KEYWORD,openaiapi
-DOMAIN-KEYWORD,openaicom
+
+# > Google AI (Gemini / AI Studio / NotebookLM / Antigravity)
+DOMAIN-SUFFIX,ai.dev
+DOMAIN-SUFFIX,deepmind.com
+DOMAIN-SUFFIX,deepmind.google
+DOMAIN,antigravity-unleash.goog
+DOMAIN,gemini.google.com
+DOMAIN,aistudio.google.com
+DOMAIN,notebooklm.google.com
+DOMAIN,generativelanguage.googleapis.com
+DOMAIN,alkalimakersuite-pa.clients6.google.com
+DOMAIN,proactivebackend-pa.googleapis.com
+DOMAIN,cloudcode-pa.googleapis.com
 
 # > Claude
 DOMAIN,servd-anthropic-website.b-cdn.net
@@ -32,6 +43,7 @@ DOMAIN,copilot.microsoft.com
 DOMAIN,sydney.bing.com
 # > GitHub Copilot
 DOMAIN-SUFFIX,githubcopilot.com
+DOMAIN,copilot.github.com
 DOMAIN,copilot-proxy.githubusercontent.com
 
 # > Cursor
