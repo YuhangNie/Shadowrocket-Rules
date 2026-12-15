@@ -19,7 +19,7 @@
 
 | 路径 | 作用 |
 |------|------|
-| [Shadowrocket.conf](./Shadowrocket.conf) | 主配置文件（约 7,300 条规则 / ~140 KB，无广告拦截、无 MITM、`ipv6 = false`、`dns-direct-system = true`、单路 DoH） |
+| [Shadowrocket.conf](./Shadowrocket.conf) | 主配置文件（约 7,200 条规则 / 10 个远程引用 / ~153 KB，无广告拦截、无 MITM、`ipv6 = false`、`dns-direct-system = true`、单路 DoH） |
 | [AI.list](./AI.list) | 自维护的纯域名 AI 服务规则集（ChatGPT/OpenAI、Google AI/Gemini/Antigravity、Claude、Copilot、Cursor、Grok、OpenRouter、Perplexity 等） |
 | [modules/WoldRelayHost.Optional.sgmodule](./modules/WoldRelayHost.Optional.sgmodule) | 可选模块：补回 `wold` / `WestData` 订阅丢失的国内专线 `[Host]` 映射（无 MITM） |
 | [modules/YouTubeAds.Optional.sgmodule](./modules/YouTubeAds.Optional.sgmodule) | 可选模块：低开销 YouTube 接口层去广告（不解密视频流 `*.googlevideo.com`） |
@@ -32,26 +32,26 @@
 | 策略组 | 类型 | 默认策略 | 说明 |
 |--------|------|----------|------|
 | 🚀 节点选择 | 手动选择 | `PROXY` | Home 页主策略，可跟随当前节点，也可切到各地区自动测速组或直连 |
-| 🇭🇰 香港节点 | 自动测速 | 最低延迟节点 | 大小写不敏感匹配香港节点（兼容 `HK01`/`HK_01`，排除任意位置的流量/到期/公告信息节点）；命中后每 8 小时测速 |
-| 🇹🇼 台湾节点 | 自动测速 | 最低延迟节点 | 自动匹配台湾节点（含 `🇨🇳 Taiwan` 类命名）；命中后每 8 小时测速 |
-| 🇯🇵 日本节点 | 自动测速 | 最低延迟节点 | 自动匹配日本节点（含 `深日/沪日/京日` 专线简称）；命中后每 8 小时测速 |
-| 🇸🇬 新加坡节点 | 自动测速 | 最低延迟节点 | 自动匹配新加坡节点；命中后每 8 小时测速 |
-| 🇬🇧 英国节点 | 自动测速 | 最低延迟节点 | 自动匹配英国节点（含 `UK`/`GB`/`GBR`，并避开 `100GB` 类流量数字）；命中后每 8 小时测速 |
-| 🇦🇺 澳大利亚节点 | 自动测速 | 最低延迟节点 | 自动匹配澳大利亚节点；命中后每 8 小时测速 |
-| 🇺🇸 美国节点 | 自动测速 | 最低延迟节点 | 自动匹配美国节点（含 `深美/沪美/京美` 专线简称）；命中后每 8 小时测速 |
-| 🌐 其他节点 | 自动测速 | 最低延迟节点 | 匹配不属于以上地区且非信息提示的节点；命中后每 8 小时测速 |
-| 🤖 AI 服务 | 手动选择 | 🚀 节点选择 | ChatGPT/OpenAI、Google AI（Gemini / AI Studio / NotebookLM / `ai.dev` / Antigravity）、Claude、Copilot、Cursor、Grok、OpenRouter、Perplexity 等（支持非香港地区切换） |
-| 💰 金融交易 | 手动选择 | 🇹🇼 台湾节点 | OKX、Bybit、Binance、Polymarket、TradingView、CoinGlass、CoinAnk 独立分组（首项台湾、次项日本；注：`select` 不会自动切换故障节点，且 Polymarket 官方当前将日本列为仅平仓地区，平台可用性以各平台地区政策为准） |
+| 🇭🇰 香港节点 | 自动测速 | 最低延迟节点 | 大小写不敏感匹配香港节点（含 `HK01`/`HK_01`、`深港/沪港/京港/广港/莞港`，排除任意位置的信息提示节点）；每 8 小时测速 |
+| 🇹🇼 台湾节点 | 自动测速 | 最低延迟节点 | 自动匹配台湾节点（含 `🇨🇳 Taiwan`、`深台/沪台/京台/广台`）；每 8 小时测速 |
+| 🇯🇵 日本节点 | 自动测速 | 最低延迟节点 | 自动匹配日本节点（含简繁城市名、`深日/沪日/京日/广日/莞日`，放行 `日本 群马`）；每 8 小时测速 |
+| 🇸🇬 新加坡节点 | 自动测速 | 最低延迟节点 | 自动匹配新加坡节点（含 `深新/沪新/京新/广新`）；每 8 小时测速 |
+| 🇬🇧 英国节点 | 自动测速 | 最低延迟节点 | 自动匹配英国节点（含 `UK`/`GB`/`GBR`，无逗号正则避开 `100GB`/`100 GB`/`1 GB/s` 流量与带宽单位）；每 8 小时测速 |
+| 🇦🇺 澳大利亚节点 | 自动测速 | 最低延迟节点 | 自动匹配澳大利亚节点（含简繁城市名如 `悉尼`/`雪梨`）；每 8 小时测速 |
+| 🇺🇸 美国节点 | 自动测速 | 最低延迟节点 | 自动匹配美国节点（含英文/简繁城市名与 `深美/沪美/京美/广美/莞美`，排除 `Latin/South/Central/North America`）；每 8 小时测速 |
+| 🌐 其他节点 | 自动测速 | 最低延迟节点 | 严格匹配前 7 个地区之外且非信息/空白行的节点（无逗号正则，放行 `High Bandwidth` 类正常节点）；每 8 小时测速 |
+| 🤖 AI 服务 | 手动选择 | 🚀 节点选择 | ChatGPT/OpenAI、Google AI（Gemini / Gemini Notebook / AI Studio / `ai.dev` / Antigravity）、Claude、Copilot、Cursor、Grok、OpenRouter、Perplexity 等（支持非香港地区切换） |
+| 💰 金融交易 | 手动选择 | 🇹🇼 台湾节点 | OKX、Bybit、Binance（含 `binance.vision`）、Polymarket、TradingView（含 widget）、CoinGlass 独立分组（首项台湾、次项日本；注：`select` 不会自动切换故障节点，且 Polymarket 官方当前将日本列为仅平仓地区，平台可用性以各平台地区政策为准） |
 | 📹 油管视频 | 手动选择 | 🚀 节点选择 | YouTube 主业务分流（支持全部地区组），不含视频流去广告 |
 | 🔍 谷歌服务 | 手动选择 | 🚀 节点选择 | Google 搜索、Play、Drive、Gmail 等常规谷歌服务（AI 相关域已统一抽至 `🤖 AI 服务`） |
-| Ⓜ️ 微软服务 | 手动选择 | 🚀 节点选择 | Microsoft 海外服务（国内 `.cn`、世纪互联 `21v*` 与 `cn.bing.com` 已前置直连） |
-|  Apple服务 | 手动选择 | `DIRECT` | App Store、iCloud、系统服务等默认直连 |
-|  Apple推送 | 手动选择 | `DIRECT` | APNs 推送域名（`push.apple.com`）与 TCP 5223 独立分组，必要时可切到代理 |
+| Ⓜ️ 微软服务 | 手动选择 | 🚀 节点选择 | Microsoft 海外服务（国内 `.cn`、世纪互联 `21v*`、`cn.bing.com` 与 14 条 Apple 专属 `akadns`/`edgesuite` 已前置分流） |
+|  Apple服务 | 手动选择 | `DIRECT` | App Store、iCloud、系统服务等默认直连（4 个纯苹果主域置顶，其余 `Apple_Domain.list` 后置防共享 CDN 劫持） |
+|  Apple推送 | 手动选择 | `DIRECT` | APNs 推送域名（`push.apple.com`、`*push-apple.com.akadns.net`）与 Apple `17.0.0.0/8` TCP 5223 独立分组，必要时可切到代理 |
 | 📲 电报消息 | 手动选择 | 🚀 节点选择 | Telegram 分流（支持单独切换新加坡/香港等地区组） |
 | 🐱 代码托管 | 手动选择 | 🚀 节点选择 | GitHub 代码托管与开发资源（支持全部地区组） |
-| 🏠 私有网络 | 手动选择 | `DIRECT` | 局域网和私有地址直连 |
-| 🔒 国内服务 | 手动选择 | `DIRECT` | 国内站点、国内 AI、ZA Bank（实测直连可防代理风控）与 `GEOIP CN` 默认直连 |
-| 🌍 海外网站 | 手动选择 | 🚀 节点选择 | 高频海外主站与多域名直通列表（X、Linux.do、Yahoo Finance、Termius、Reddit、PayPal、Wikipedia、Cloudflare 等） |
+| 🏠 私有网络 | 手动选择 | `DIRECT` | 局域网、反向 DNS、Tailscale（`ts.net` / `100.64.0.0/10`）、路由器管理域与私有地址直连 |
+| 🔒 国内服务 | 手动选择 | `DIRECT` | 国内高频热路径、国内站点、DeepSeek、ZA Bank 与 `GEOIP CN` 默认直连 |
+| 🌍 海外网站 | 手动选择 | 🚀 节点选择 | 高频海外主站与多域名直通列表（X、Linux.do、Yahoo Finance、Termius、Reddit、PayPal、Wikipedia、Cloudflare） |
 | 🐟 漏网之鱼 | 手动选择 | 🚀 节点选择 | 未命中任何规则时的兜底策略 |
 
 ## 分流规则
@@ -64,14 +64,14 @@
 | 2 | 🔒 国内高频热路径快车道 + 显式直连例外（54 条纯域名） | DIRECT |
 | 3 |  Apple推送域名（`push.apple.com`）+ 4 个纯苹果核心域（`apple.com`、`icloud.com`、`mzstatic.com`、`cdn-apple.com`） | DIRECT |
 | 4 | 🤖 AI 服务（纯域名 `AI.list`，含 OpenAI、Google AI、Claude、Copilot、Cursor、Grok 等） | 节点选择 |
-| 5 | 💰 金融交易（22 条纯域名：OKX、Bybit、Binance 含 `binance.vision`、Polymarket、TradingView 含 widget、CoinGlass、CoinAnk） | 台湾节点 |
+| 5 | 💰 金融交易（21 条纯域名：OKX、Bybit、Binance 含 `binance.vision`、Polymarket、TradingView 含 widget、CoinGlass） | 台湾节点 |
 | 6 | 🌍 高频海外网站直通列表（21 条纯域名：X、Linux.do、Yahoo Finance、Termius、Reddit、PayPal、Wikipedia、Cloudflare） | 节点选择 |
 | 7 | 🏠 私有 IP 网段、 Apple推送 IP（Apple `17.0.0.0/8` TCP 5223）与微信 HTTP DNS IP（`119.29.29.98/31`） | DIRECT |
 | 8 | 📲 电报消息（`Telegram.list`）与 🐱 代码托管（`GitHub.list`） | 节点选择 |
 | 9 | 📹 油管视频（`YouTube.list`） | 节点选择 |
-| 10 | 🔒 Google 中国区实测可直连资源（`gstatic.cn`、`gvt1/2-cn.com`、`recaptcha-cn.net`） | DIRECT |
+| 10 | 🔒 Google 中国区实测可直连资源（`gstatic.cn`、`gvt1/2-cn.com`、`recaptcha-cn.net`；超时域 `fonts.gstatic.cn` 已前置走谷歌组） | DIRECT |
 | 11 | 🔍 谷歌服务（上游 `Google.list`） | 节点选择 |
-| 12 | 🔒 中国大陆 `.cn`、世纪互联（`21v*`）、`cn.bing.com` 与 Apple 专属 `*.akadns.net` 保护例外 | DIRECT |
+| 12 | 🔒 中国大陆 `.cn`、世纪互联（`21v*`）、`cn.bing.com` 与 14 条 Apple 专属 `akadns`/`edgesuite` 保护例外 | DIRECT |
 | 13 | Ⓜ️ 微软服务（`Microsoft.list`） | 节点选择 |
 | 14 |  Apple 其余域名 + 🔒 国内服务域名 + 兜底关键词/UA（`Apple_Domain` → `China_Domain` → `Apple.list` → `China.list`） | DIRECT |
 | 15 | `GEOIP,CN` | DIRECT |
@@ -137,11 +137,15 @@
 - 部分 App 内置了独立 `Encrypted DNS (DoH)`（例如默认指向 `223.5.5.5`）。阿里 DNS 对 `linux.do` 等站点会返回 DNS 污染假 IP，且 App 内置 DoH 会绕过 Shadowrocket 的域名分流引发 TUN 冲突。
 - **解决**：开启 Shadowrocket 使用时，在对应 App 的网络设置中**关闭内置 DoH**（改回使用系统 DNS），统一交给 Shadowrocket 代理。
 
-### 4. 日常维护约定
-- **新增高频国内直连域名**：加入 [Shadowrocket.conf](./Shadowrocket.conf) 第 4 优先级的显式直连例外区块（避免落入 `GEOIP,CN` 重复查询）。
-- **新增高频海外直通域名**：加入 [Shadowrocket.conf](./Shadowrocket.conf) 底部的 `🌍 海外网站` 列表（避免落入 `FINAL` 前多做一次本地 DoH + GEOIP 查询）。
-- **新增非 Google AI 服务域名**：维护在 [AI.list](./AI.list) 中，避免放入通用第三方 SaaS 域名（如 `livekit.cloud`、`intercom.io`、`statsig.com`）与硬编码单机 IP。
-- **敏感文件切勿入库**：排查时导出的 Shadowrocket 代理日志（`*.db`、`*.db-wal`、`*.db-shm`）及含密码/订阅 Token 的原始机场配置文件（`*.yaml`、`WestData.conf`）用完务必立即删除，切勿提交到公开仓库。
+### 4. ChatGPT 语音通话偶发连不上（独立选区注意事项）
+- OpenAI 实时语音优先使用纯 IP 的 UDP 3478（可回退 TCP 443），缺少域名信息时会落入 `🐟 漏网之鱼`。
+- 当 `🤖 AI 服务` 与 `🐟 漏网之鱼` 同走默认 `🚀 节点选择` 时出口一致，通常不受影响；若你把 `🤖 AI 服务` 单独切到其他地区且语音异常，临时让两者选用同一个支持 UDP 的节点即可（不建议将 859 条动态语音 IP 硬编码进规则）。
+
+### 5. 日常维护约定
+- **新增高频国内直连域名**：加入 [Shadowrocket.conf](./Shadowrocket.conf) 顶部第 2 优先级的国内热路径/显式直连区块（避免落入 `GEOIP,CN` 重复查询）。
+- **新增高频海外直通域名**：加入 [Shadowrocket.conf](./Shadowrocket.conf) 顶部第 6 优先级的 `🌍 海外网站` 列表（避免落入 `FINAL` 前多做一次本地 DoH + GEOIP 查询）。
+- **新增 AI 服务域名（含 OpenAI / Google AI / Claude 等）**：统一维护在纯域名列表 [AI.list](./AI.list) 中，不添加 `DOMAIN-KEYWORD`，避免放入通用第三方 SaaS 宽泛后缀（如 `intercom.io`、`statsig.com`、`stripe.com`）与硬编码动态 IP。
+- **敏感与临时文件切勿入库**：排查时导出的 Shadowrocket 代理日志（`*.db`、`*.db-wal`、`*.db-shm`）、含密码/订阅 Token 的机场配置（`*.yaml`、`WestData*.conf`）、个人书签导出（`bookmarks*.html`）及临时审计报告（`test*.md`）用完务必删除，切勿提交到公开仓库。
 
 ## License
 
