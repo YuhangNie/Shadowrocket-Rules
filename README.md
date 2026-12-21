@@ -30,7 +30,7 @@
 | 策略组 | 类型 | 默认策略 | 说明 |
 |--------|------|----------|------|
 | 🚀 节点选择 | 手动选择 | `PROXY` | Home 页主策略，可跟随当前节点，也可切到各地区自动测速组或直连 |
-| 🇭🇰 香港节点 | 自动测速 | 最低延迟节点 | 大小写不敏感匹配香港节点（含 `HK01`/`HK_01`、`深港/沪港/京港/广港/莞港`，排除任意位置的信息提示节点）；每 8 小时测速 |
+| 🇭🇰 香港节点 | 自动测速 | 最低延迟节点 | 大小写不敏感匹配香港节点（含 `HK01`/`HK_01`、`深港/沪港/京港/广港/莞港`，自动跳过中转入口词归至落地地区，放行 `流量倍率`/`测试专线` 并排除信息节点）；每 8 小时测速 |
 | 🇹🇼 台湾节点 | 自动测速 | 最低延迟节点 | 自动匹配台湾节点（含 `🇨🇳 Taiwan`、`深台/沪台/京台/广台`）；每 8 小时测速 |
 | 🇯🇵 日本节点 | 自动测速 | 最低延迟节点 | 自动匹配日本节点（含简繁城市名、`深日/沪日/京日/广日/莞日`，放行 `日本 群马`）；每 8 小时测速 |
 | 🇸🇬 新加坡节点 | 自动测速 | 最低延迟节点 | 自动匹配新加坡节点（含 `深新/沪新/京新/广新`）；每 8 小时测速 |
@@ -42,7 +42,7 @@
 | 💰 金融交易 | 手动选择 | 🇹🇼 台湾节点 | OKX、Bybit、Binance（含 `binance.vision`）、Polymarket、TradingView（含 widget）、CoinGlass 独立分组（首项台湾、次项日本；注：`select` 不会自动切换故障节点，且 Polymarket 官方当前将日本列为仅平仓地区，平台可用性以各平台地区政策为准） |
 | 📹 油管视频 | 手动选择 | 🚀 节点选择 | YouTube 主业务分流（支持全部地区组），不含视频流去广告 |
 | 🔍 谷歌服务 | 手动选择 | 🚀 节点选择 | Google 搜索、Play、Drive、Gmail 等常规谷歌服务（AI 相关域已统一抽至 `🤖 AI 服务`） |
-| Ⓜ️ 微软服务 | 手动选择 | 🚀 节点选择 | Microsoft 海外服务（国内 `.cn`、世纪互联 `21v*`、`cn.bing.com` 与 14 条 Apple 专属 `akadns`/`edgesuite` 已前置分流） |
+| Ⓜ️ 微软服务 | 手动选择 | 🚀 节点选择 | Microsoft 海外服务（国内 `.cn`、世纪互联 `21v*`、`cn.bing.com` 与 17 条 Apple 专属 `akadns`/`edgesuite` 已前置分流） |
 |  Apple服务 | 手动选择 | `DIRECT` | App Store、iCloud、系统服务等默认直连（4 个纯苹果主域置顶，其余 `Apple_Domain.list` 后置防共享 CDN 劫持） |
 |  Apple推送 | 手动选择 | `DIRECT` | APNs 推送域名（`push.apple.com`、`*push-apple.com.akadns.net`）与 Apple `17.0.0.0/8` TCP 5223 独立分组，必要时可切到代理 |
 | 📲 电报消息 | 手动选择 | 🚀 节点选择 | Telegram 分流（支持单独切换新加坡/香港等地区组） |
@@ -62,14 +62,14 @@
 | 2 | 🔒 国内高频热路径快车道 + 显式直连例外（54 条纯域名） | DIRECT |
 | 3 |  Apple推送域名（`push.apple.com`）+ 4 个纯苹果核心域（`apple.com`、`icloud.com`、`mzstatic.com`、`cdn-apple.com`） | DIRECT |
 | 4 | 🤖 AI 服务（纯域名 `AI.list`，含 OpenAI、Google AI、Claude、Copilot、Cursor、Grok 等） | 节点选择 |
-| 5 | 💰 金融交易（21 条纯域名：OKX、Bybit、Binance 含 `binance.vision`、Polymarket、TradingView 含 widget、CoinGlass） | 台湾节点 |
+| 5 | 💰 金融交易（23 条纯域名：OKX 含 `h64/aa.online-metrix.net`、Bybit、Binance 含 `binance.vision`、Polymarket、TradingView 含 widget、CoinGlass） | 台湾节点 |
 | 6 | 🌍 高频海外网站直通列表（21 条纯域名：X、Linux.do、Yahoo Finance、Termius、Reddit、PayPal、Wikipedia、Cloudflare） | 节点选择 |
 | 7 | 🏠 私有 IP 网段、 Apple推送 IP（Apple `17.0.0.0/8` TCP 5223）与微信 HTTP DNS IP（`119.29.29.98/31`） | DIRECT |
 | 8 | 📲 电报消息（`Telegram.list`）与 🐱 代码托管（`GitHub.list`） | 节点选择 |
 | 9 | 📹 油管视频（`YouTube.list`） | 节点选择 |
 | 10 | 🔒 Google 中国区实测可直连资源（`gstatic.cn`、`gvt1/2-cn.com`、`recaptcha-cn.net`；超时域 `fonts.gstatic.cn` 已前置走谷歌组） | DIRECT |
 | 11 | 🔍 谷歌服务（上游 `Google.list`） | 节点选择 |
-| 12 | 🔒 中国大陆 `.cn`、世纪互联（`21v*`）、`cn.bing.com` 与 14 条 Apple 专属 `akadns`/`edgesuite` 保护例外 | DIRECT |
+| 12 | 🔒 中国大陆 `.cn`、世纪互联（`21v*`）、`cn.bing.com` 与 17 条 Apple 专属 `akadns`/`edgesuite` 保护例外 | DIRECT |
 | 13 | Ⓜ️ 微软服务（`Microsoft.list`） | 节点选择 |
 | 14 |  Apple 其余域名 + 🔒 国内服务域名 + 兜底关键词/UA（`Apple_Domain` → `China_Domain` → `Apple.list` → `China.list`） | DIRECT |
 | 15 | `GEOIP,CN` | DIRECT |
@@ -86,6 +86,7 @@
 - **单路官方 DoH 与局域网兼容**：`dns-direct-system = true` 让命中直连规则的域名直接走系统 DNS；需要本地解析判断 `GEOIP,CN` 时走 DNSPod 官方推荐的单路 DoH（`https://doh.pub/dns-query`，自带 `1.12.12.12` / `120.53.53.53` 双 Anycast IP 容灾），主端不可用时自动回退 `fallback-dns-server = system`（注：国内 DoH 不能保证完全无污染）；为公共 Wi-Fi 认证（`captive.apple.com`、`msftconnecttest.com`、`msftncsi.com`）、iOS NTP 校时（`time.apple.com`、`time-*.apple.com`、`*.time.apple.com`、`*.ntp.org`）及微信资源返回真实 IP。
 - **DNS 劫持与 QUIC 控制**：劫持常见公共 DNS 的 53 端口查询（注意 App 内置加密 DoH 不会被 53 端口劫持规则截获）；`block-quic = all-proxy` 仅对代理侧屏蔽 UDP/443，不影响国内直连 QUIC。
 - **默认关闭 IPv6（`ipv6 = false`）**：避免 5G 双栈网络下的 AAAA 查询及部分 IPv6 路径兼容问题（若有纯 IPv6 节点或自建 IPv6 需求再改回 `true`）。
+- **明文 OCSP 与系统兼容（`skip-proxy`）**：将 `ocsp.digicert.com`、Apple 官方证书校验域（`ocsp.apple.com`、`certs.apple.com`、`crl.apple.com`）及常见 CA OCSP 域加入 `skip-proxy`，跳过 Shadowrocket 7 层本地 HTTP 代理直通 TUN 4 层透传，避免 iOS `com.apple.trustd` 在 App Store 切换 Apple ID 时因明文 HTTP 代理中转不兼容导致 OCSP 重试风暴与登录卡死。
 - **无广告拦截与无 MITM**：减少后台重试耗电、证书兼容问题与 50 MB 扩展内存压力。
 
 ## 真机功耗实测与对比（iOS Powerlog 硬件级数据）
