@@ -22,8 +22,6 @@
 | [Shadowrocket.conf](./Shadowrocket.conf) | 主配置文件（约 7,200 条规则 / 10 个远程引用 / ~153 KB，无广告拦截、无 MITM、`ipv6 = false`、`dns-direct-system = true`、单路 DoH） |
 | [AI.list](./AI.list) | 自维护的纯域名 AI 服务规则集（ChatGPT/OpenAI、Google AI/Gemini/Antigravity、Claude、Copilot、Cursor、Grok、OpenRouter、Perplexity 等） |
 | [modules/WoldRelayHost.Optional.sgmodule](./modules/WoldRelayHost.Optional.sgmodule) | 可选模块：补回 `wold` / `WestData` 订阅丢失的国内专线 `[Host]` 映射（无 MITM） |
-| [modules/YouTubeAds.Optional.sgmodule](./modules/YouTubeAds.Optional.sgmodule) | 可选模块：低开销 YouTube 接口层去广告（不解密视频流 `*.googlevideo.com`） |
-| [modules/XAds.Optional.sgmodule](./modules/XAds.Optional.sgmodule) & [modules/x-ads-clean.js](./modules/x-ads-clean.js) | 可选模块：裁剪 X/Twitter GraphQL 时间线响应中的推广条目 |
 | [assets/shadowrocket-config-qr.png](./assets/shadowrocket-config-qr.png) | 主配置导入二维码 |
 | [assets/wold-relay-host-qr.png](./assets/wold-relay-host-qr.png) | `WoldRelayHost` 模块一键导入二维码 |
 
@@ -88,7 +86,7 @@
 - **单路官方 DoH 与局域网兼容**：`dns-direct-system = true` 让命中直连规则的域名直接走系统 DNS；需要本地解析判断 `GEOIP,CN` 时走 DNSPod 官方推荐的单路 DoH（`https://doh.pub/dns-query`，自带 `1.12.12.12` / `120.53.53.53` 双 Anycast IP 容灾），主端不可用时自动回退 `fallback-dns-server = system`（注：国内 DoH 不能保证完全无污染）；为公共 Wi-Fi 认证（`captive.apple.com`、`msftconnecttest.com`、`msftncsi.com`）、iOS NTP 校时（`time.apple.com`、`time-*.apple.com`、`*.time.apple.com`、`*.ntp.org`）及微信资源返回真实 IP。
 - **DNS 劫持与 QUIC 控制**：劫持常见公共 DNS 的 53 端口查询（注意 App 内置加密 DoH 不会被 53 端口劫持规则截获）；`block-quic = all-proxy` 仅对代理侧屏蔽 UDP/443，不影响国内直连 QUIC。
 - **默认关闭 IPv6（`ipv6 = false`）**：避免 5G 双栈网络下的 AAAA 查询及部分 IPv6 路径兼容问题（若有纯 IPv6 节点或自建 IPv6 需求再改回 `true`）。
-- **默认无广告拦截与 MITM**：减少后台重试耗电与证书兼容问题，需要时通过可选模块按需启用。
+- **无广告拦截与无 MITM**：减少后台重试耗电、证书兼容问题与 50 MB 扩展内存压力。
 
 ## 真机功耗实测与对比（iOS Powerlog 硬件级数据）
 
@@ -175,10 +173,7 @@ iOS 系统电池页显示的 Shadowrocket 占比并非全部是其自身消耗�
 
   <img width="200" height="200" alt="Wold 国内专线 Host 模块二维码" src="./assets/wold-relay-host-qr.png" />
 
-- **[YouTubeAds.Optional.sgmodule](./modules/YouTubeAds.Optional.sgmodule)**：仅精确拦截 `youtube.com`、`youtubei.googleapis.com` 等接口层广告路径，**不对 `*.googlevideo.com` 视频流启用 MITM**，避免全量视频解密带来的高发热、高耗电与 OOM。
-- **[XAds.Optional.sgmodule](./modules/XAds.Optional.sgmodule)**：基于 [x-ads-clean.js](./modules/x-ads-clean.js) 裁剪 X/Twitter GraphQL 时间线中的推广条目；仅检查结构字段与非空 `promoted*` 元数据，跳过用户资料与子列表避免误删正常推文和会话流，且无广告时不重写响应体。
-
-> 仅 YouTube / X 去广告模块需要安装并信任 Shadowrocket CA 证书（会增加耗电）；`WoldRelayHost` 模块仅含 `[Host]` 映射，无需 MITM。
+> 该模块仅含 `[Host]` 映射，无需开启 MITM 或安装 CA 证书。
 
 ## 推荐 iPhone 客户端配套设置（省电与防断流）
 
