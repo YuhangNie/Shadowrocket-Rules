@@ -5,5 +5,5 @@
 
 [Host]
 cos-ap-beijing.toshiba-nvme.com = st-grok-beijing.micron-nvme.com
-oss-cn-guangzhou.toshiba-nvme.com = st-grok-guangzhou.micron-nvme.com
+oss-cn-guangzhou.toshiba-nvme.com = st-grok-shanghai.micron-nvme.com
 oss-cn-shanghai.toshiba-nvme.com = st-grok-shanghai.micron-nvme.com

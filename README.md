@@ -171,7 +171,7 @@ iOS 系统电池页显示的 Shadowrocket 占比并非全部是其自身消耗�
 ## 可选模块
 
 - **[WoldRelayHost.Optional.sgmodule](./modules/WoldRelayHost.Optional.sgmodule)**（`wold` / `WestData` 订阅用户推荐）
-  - **作用**：Shadowrocket 通过订阅导入节点时只会读取 `[Proxy]`，会丢失原订阅自带的 `[Host]` 映射。启用该模块后可补回这 3 条中转入口 CNAME 映射（无需 MITM 与证书）。注意：中转入口 DNS 会随机场调整而变化（例如 2026-12-14 实测北京与上海目标域解析至同一专线 IPv4，而广州目标域当前解析结果与原域名一致），排障断流时建议优先在**不同入口 IP**（或核实机场最新 `[Host]`）与不同订阅间对照，切勿硬编码固定 IP。
+  - **作用**：Shadowrocket 通过订阅导入节点时只会读取 `[Proxy]`，会丢失原订阅自带的 `[Host]` 映射。启用该模块并配合主配置 `use-local-host-item-for-proxy = true`，可将 3 个中转入口指向国内专线 CNAME（无需 MITM 与证书）。实测 `st-grok-guangzhou` 长期解析至海外段且在移动 5G 下易触发限流（影响全部香港/台湾/新加坡节点），而上海国内电信专线（`st-grok-shanghai`）镜像开放了全部 61 个转发端口，因此模块已将广州入口并入 `st-grok-shanghai`（若上海专线维护，可随时改指 `st-grok-beijing` 联通专线或改回 `st-grok-guangzhou`，切勿硬编码固定 IP）。
   - Raw 链接：`https://raw.githubusercontent.com/YuhangNie/Shadowrocket-Rules/main/modules/WoldRelayHost.Optional.sgmodule`
   - 扫描二维码一键导入模块：
 
